@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getLocations } from '../services/locationService';
 import type { LocationDto } from '../types/location';
 import { LocationCard } from '../components/LocationCard';
+import { LocationsLoading } from '../components/LocationsLoading';
 import { useTheme } from '../context/ThemeContext';
 import { CityFacts } from '../components/CityFacts';
 
@@ -9,6 +10,7 @@ export const HomePage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState<number>(0);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Sve');
@@ -29,7 +31,13 @@ export const HomePage = () => {
         setError('Neuspješno učitavanje lokacija.');
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
+
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setAttempt((prev) => prev + 1);
+  };
 
   const toggleFavorite = (id: number) => {
     const updated = favorites.includes(id)
@@ -53,9 +61,6 @@ export const HomePage = () => {
 
     return matchesSearch && matchesCategory && matchesFavorites;
   });
-
-  if (loading) return <p style={{ textAlign: 'center', marginTop: '3rem', color: isDarkMode ? '#f8fafc' : '#0f172a' }}>Učitavanje lokacija...</p>;
-  if (error) return <p style={{ textAlign: 'center', color: '#ef4444', marginTop: '3rem' }}>{error}</p>;
 
   return (
     <main style={{
@@ -287,18 +292,33 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {filteredLocations.length === 0 ? (
+      {loading ? (
+        <LocationsLoading />
+      ) : error ? (
+        <div role="alert" style={{ textAlign: 'center', margin: '2rem 0 4rem 0' }}>
+          <p style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</p>
+          <button
+            onClick={handleRetry}
+            style={{
+              backgroundColor: '#2563eb',
+              color: '#ffffff',
+              border: 'none',
+              padding: '0.6rem 1.25rem',
+              borderRadius: '8px',
+              fontWeight: '600',
+              fontSize: '0.95rem',
+              cursor: 'pointer'
+            }}
+          >
+            Pokušaj ponovo
+          </button>
+        </div>
+      ) : filteredLocations.length === 0 ? (
         <p style={{ textAlign: 'center', color: isDarkMode ? '#94a3b8' : '#64748b', marginTop: '2rem' }}>
           Nema pronađenih lokacija za zadani kriterij pretrage.
         </p>
       ) : (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-          gap: '2rem',
-          width: '100%',
-          marginBottom: '4rem'
-        }}>
+        <div className="locations-grid">
           {filteredLocations.map((location) => (
             <LocationCard
               key={location.id}
