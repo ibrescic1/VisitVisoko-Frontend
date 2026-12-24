@@ -36,3 +36,112 @@ body,
     animation: none;
   }
 }
+
+/* Ovdje je sve što se mijenja na mobitelu, jer inline stilovi ne podržavaju media queryje. */
+.page {
+  padding: 2.5rem 3rem;
+}
+
+.navbar {
+  gap: 1rem;
+  padding: 0.8rem 2rem;
+}
+
+.navbar-brand {
+  flex: 1 1 0px;
+  min-width: 160px;
+}
+
+.navbar-logo {
+  font-size: 1.6rem;
+}
+
+.navbar-actions {
+  flex: 1 1 0px;
+  gap: 1rem;
+  min-width: 280px;
+}
+
+.hero {
+  padding: 4rem 2rem;
+}
+
+.hero-title {
+  font-size: 2.8rem;
+}
+
+.hero-image {
+  height: 240px;
+}
+
+.about {
+  padding: 2rem 2.5rem;
+}
+
+.admin-form {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none;
+  }
+
+  .page {
+    padding: 2.5rem 1rem;
+  }
+
+  .navbar {
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .navbar-brand,
+  .navbar-actions {
+    flex: 0 1 auto;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .navbar-logo {
+    font-size: 1.2rem;
+  }
+
+  .hero {
+    padding: 2rem 1.25rem;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+  }
+
+  .hero-image {
+    height: 180px;
+  }
+
+  .about {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .admin-form {
+    grid-template-columns: 1fr;
+  }
+
+  /* Lokacije su glavni sadržaj, pa na mobitelu idu prije zanimljivosti. */
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home > * {
+    width: 100%;
+  }
+
+  .home-facts {
+    order: 1;
+  }
+
+  .home-map {
+    order: 2;
+  }
+}

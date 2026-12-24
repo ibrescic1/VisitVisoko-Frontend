@@ -64,16 +64,15 @@ export const HomePage = () => {
   });
 
   return (
-    <main style={{
+    <main className="page home" style={{
       width: '100%',
       minHeight: 'calc(100vh - 70px)',
       backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
       color: isDarkMode ? '#f8fafc' : '#0f172a',
-      padding: '2.5rem 3rem',
       boxSizing: 'border-box'
     }}>
 
-      <div style={{
+      <div className="hero" style={{
         background: isDarkMode 
           ? 'linear-gradient(180deg, #132e38 0%, #0f172a 100%)' 
           : 'linear-gradient(180deg, #6c9eb5 0%, #5b8fa7 65%, transparent 100%)',
@@ -84,7 +83,6 @@ export const HomePage = () => {
         marginLeft: '-50vw',
         marginRight: '-50vw',
         marginTop: '-2.5rem',
-        padding: '4rem 2rem 4rem 2rem',
         borderRadius: '0 0 28px 28px',
         marginBottom: '2.5rem'
       }}>
@@ -93,7 +91,7 @@ export const HomePage = () => {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '13rem',
+          gap: '2rem 13rem',
           maxWidth: '1000px',
           margin: '0 auto',
           color: '#ffffff',
@@ -101,8 +99,7 @@ export const HomePage = () => {
           flexWrap: 'wrap'
         }}>
           <div style={{ flex: '1 1 420px', maxWidth: '520px', textAlign: 'left', zIndex: 2 }}>
-            <h1 style={{ 
-              fontSize: '2.8rem', 
+            <h1 className="hero-title" style={{ 
               fontWeight: '800', 
               marginBottom: '0.75rem', 
               lineHeight: 1.15,
@@ -181,8 +178,8 @@ export const HomePage = () => {
               <img 
                 src="/hero-bg.jpg" 
                 alt="Visoko Piramida Ilustracija" 
+                className="hero-image"
                 style={{
-                  height: '240px',
                   width: 'auto',
                   borderRadius: '14px',
                   display: 'block',
@@ -194,13 +191,12 @@ export const HomePage = () => {
         </header>
       </div>
 
-      <section style={{
+      <section className="about" style={{
         maxWidth: '1000px',
         margin: '0 auto 3rem auto',
         backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
         border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
         borderRadius: '16px',
-        padding: '2rem 2.5rem',
         boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 6px -1px rgba(0,0,0,0.05)',
         lineHeight: '1.7'
       }}>
@@ -232,11 +228,11 @@ export const HomePage = () => {
         </div>
       </section>
 
-      <div style={{ maxWidth: '1000px', margin: '0 auto 3rem auto' }}>
+      <div className="home-facts" style={{ maxWidth: '1000px', margin: '0 auto 3rem auto' }}>
         <CityFacts />
       </div>
 
-      <section id="locations" style={{ maxWidth: '800px', margin: '0 auto 2.5rem auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <section id="locations" style={{ scrollMarginTop: '5rem', maxWidth: '800px', margin: '0 auto 2.5rem auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <input
             type="text"
@@ -331,7 +327,7 @@ export const HomePage = () => {
         </div>
       )}
 
-      <section style={{ marginTop: '3rem' }}>
+      <section className="home-map" style={{ marginTop: '3rem' }}>
         <h2 style={{ fontSize: '1.8rem', fontWeight: '700', marginBottom: '1rem', textAlign: 'center' }}>
           Mape i navigacija - Visoko
         </h2>

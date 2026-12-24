@@ -14,7 +14,7 @@ export const Navbar = () => {
   };
 
   return (
-    <nav style={{
+    <nav className="navbar" style={{
       position: 'sticky',
       top: 0,
       zIndex: 100,
@@ -22,8 +22,6 @@ export const Navbar = () => {
       justifyContent: 'space-between',
       alignItems: 'center',
       flexWrap: 'wrap',
-      gap: '1rem',
-      padding: '0.8rem 2rem',
       backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
       borderBottom: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
       boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.05)',
@@ -32,8 +30,8 @@ export const Navbar = () => {
       boxSizing: 'border-box',
       transition: 'background-color 0.3s ease, border-color 0.3s ease'
     }}>
-      <div style={{ flex: '1 1 0px', display: 'flex', justifyContent: 'flex-start', alignItems: 'center', minWidth: '160px' }}>
-        <Link to="/" style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#0284c7', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+      <div className="navbar-brand" style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+        <Link to="/" className="navbar-logo" style={{ fontWeight: 'bold', color: '#0284c7', textDecoration: 'none', whiteSpace: 'nowrap' }}>
           Visit<span style={{ color: isDarkMode ? '#38bdf8' : '#0f172a' }}>Visoko</span>
         </Link>
       </div>
@@ -42,21 +40,19 @@ export const Navbar = () => {
         <WeatherWidget />
       </div>
 
-      <div style={{
-        flex: '1 1 0px',
+      <div className="navbar-actions" style={{
         display: 'flex',
-        gap: '1rem',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        flexWrap: 'wrap',
-        minWidth: '280px'
+        flexWrap: 'wrap'
       }}>
-        <Link to="/" style={{ color: isDarkMode ? '#f8fafc' : '#334155', textDecoration: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>
+        <Link to="/" className="hide-on-mobile" style={{ color: isDarkMode ? '#f8fafc' : '#334155', textDecoration: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>
           Početna
         </Link>
 
         <button
           onClick={toggleTheme}
+          aria-label={isDarkMode ? 'Svijetli režim' : 'Tamni režim'}
           style={{
             backgroundColor: isDarkMode ? '#1e293b' : '#f1f5f9',
             border: isDarkMode ? '1px solid #475569' : '1px solid #cbd5e1',
@@ -70,7 +66,8 @@ export const Navbar = () => {
             transition: 'all 0.2s ease'
           }}
         >
-          {isDarkMode ? '☀️ Svijetli režim' : '🌙 Tamni režim'}
+          {isDarkMode ? '☀️' : '🌙'}
+          <span className="hide-on-mobile">{isDarkMode ? ' Svijetli režim' : ' Tamni režim'}</span>
         </button>
 
         {token ? (
@@ -91,7 +88,7 @@ export const Navbar = () => {
                   transition: 'all 0.2s ease'
                 }}
               >
-                ⚙️ Admin Panel
+                ⚙️ Admin<span className="hide-on-mobile"> Panel</span>
               </Link>
             )}
 
@@ -123,7 +120,7 @@ export const Navbar = () => {
             fontSize: '0.9rem',
             whiteSpace: 'nowrap'
           }}>
-            Admin Login
+            <span className="hide-on-mobile">Admin </span>Login
           </Link>
         )}
       </div>

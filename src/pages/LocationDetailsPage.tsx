@@ -86,12 +86,12 @@ export const LocationDetailsPage = () => {
 
   return (
     <div
+      className="page"
       style={{
         width: '100%',
         minHeight: 'calc(100vh - 70px)',
         backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
         color: isDarkMode ? '#f8fafc' : '#0f172a',
-        padding: '2.5rem 3rem',
         boxSizing: 'border-box',
       }}
     >

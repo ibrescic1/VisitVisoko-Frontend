@@ -128,8 +128,7 @@ export const AdminPage = () => {
   };
 
   return (
-    <div style={{
-      padding: '2.5rem 3rem',
+    <div className="page" style={{
       backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
       color: isDarkMode ? '#f8fafc' : '#0f172a',
       minHeight: 'calc(100vh - 70px)'
@@ -140,15 +139,14 @@ export const AdminPage = () => {
         <p role="alert" style={{ color: '#ef4444', fontWeight: '600', marginBottom: '1.5rem' }}>{loadError}</p>
       )}
 
-      <form onSubmit={handleSubmit} style={{
+      <form onSubmit={handleSubmit} className="admin-form" style={{
         backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
         padding: '1.5rem',
         borderRadius: '12px',
         marginBottom: '3rem',
         border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
         display: 'grid',
-        gap: '1rem',
-        gridTemplateColumns: '1fr 1fr'
+        gap: '1rem'
       }}>
         <h2 style={{ gridColumn: '1 / -1', margin: 0 }}>
           {loading
@@ -252,50 +250,52 @@ export const AdminPage = () => {
       </form>
 
       <h2>Postojeće lokacije ({locations.length})</h2>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem' }}>
-        <thead>
-          <tr style={{ backgroundColor: isDarkMode ? '#1e293b' : '#e2e8f0', textAlign: 'left' }}>
-            <th style={{ padding: '0.75rem' }}>ID</th>
-            <th style={{ padding: '0.75rem' }}>Slika</th>
-            <th style={{ padding: '0.75rem' }}>Naslov</th>
-            <th style={{ padding: '0.75rem' }}>Kategorija</th>
-            <th style={{ padding: '0.75rem' }}>Adresa</th>
-            <th style={{ padding: '0.75rem' }}>Akcije</th>
-          </tr>
-        </thead>
-        <tbody>
-          {locations.map((loc: any) => (
-            <tr key={loc.id} style={{ borderBottom: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0' }}>
-              <td style={{ padding: '0.75rem' }}>{loc.id}</td>
-              <td style={{ padding: '0.75rem' }}>
-                <img
-                  src={getImageUrl(loc.imageUrl)}
-                  alt={loc.title || loc.name || 'Lokacija'}
-                  onError={showPlaceholder}
-                  style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '6px' }}
-                />
-              </td>
-              <td style={{ padding: '0.75rem', fontWeight: '600' }}>
-                <Link
-                  to={`/locations/${loc.id}`}
-                  style={{ color: isDarkMode ? '#38bdf8' : '#2563eb', textDecoration: 'none' }}
-                  title="Otvori detalje lokacije"
-                >
-                  {loc.title || loc.name || 'Bez naslova'} 
-                </Link>
-              </td>
-              <td style={{ padding: '0.75rem' }}>
-                {loc.categoryName || categories.find(c => c.id === loc.categoryId)?.name || '-'}
-              </td>
-              <td style={{ padding: '0.75rem' }}>{loc.address || '-'}</td>
-              <td style={{ padding: '0.75rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <button onClick={() => handleEdit(loc)} style={{ padding: '0.4rem 0.8rem', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Uredi</button>
-                <button onClick={() => handleDelete(loc.id)} style={{ padding: '0.4rem 0.8rem', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Obriši</button>
-              </td>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem' }}>
+          <thead>
+            <tr style={{ backgroundColor: isDarkMode ? '#1e293b' : '#e2e8f0', textAlign: 'left' }}>
+              <th style={{ padding: '0.75rem' }}>ID</th>
+              <th style={{ padding: '0.75rem' }}>Slika</th>
+              <th style={{ padding: '0.75rem' }}>Naslov</th>
+              <th style={{ padding: '0.75rem' }}>Kategorija</th>
+              <th style={{ padding: '0.75rem' }}>Adresa</th>
+              <th style={{ padding: '0.75rem' }}>Akcije</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {locations.map((loc: any) => (
+              <tr key={loc.id} style={{ borderBottom: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0' }}>
+                <td style={{ padding: '0.75rem' }}>{loc.id}</td>
+                <td style={{ padding: '0.75rem' }}>
+                  <img
+                    src={getImageUrl(loc.imageUrl)}
+                    alt={loc.title || loc.name || 'Lokacija'}
+                    onError={showPlaceholder}
+                    style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '6px' }}
+                  />
+                </td>
+                <td style={{ padding: '0.75rem', fontWeight: '600' }}>
+                  <Link
+                    to={`/locations/${loc.id}`}
+                    style={{ color: isDarkMode ? '#38bdf8' : '#2563eb', textDecoration: 'none' }}
+                    title="Otvori detalje lokacije"
+                  >
+                    {loc.title || loc.name || 'Bez naslova'} 
+                  </Link>
+                </td>
+                <td style={{ padding: '0.75rem' }}>
+                  {loc.categoryName || categories.find(c => c.id === loc.categoryId)?.name || '-'}
+                </td>
+                <td style={{ padding: '0.75rem' }}>{loc.address || '-'}</td>
+                <td style={{ padding: '0.75rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <button onClick={() => handleEdit(loc)} style={{ padding: '0.4rem 0.8rem', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Uredi</button>
+                  <button onClick={() => handleDelete(loc.id)} style={{ padding: '0.4rem 0.8rem', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Obriši</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
