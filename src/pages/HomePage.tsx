@@ -5,6 +5,7 @@ import { LocationCard } from '../components/LocationCard';
 import { LocationsLoading } from '../components/LocationsLoading';
 import { useTheme } from '../context/ThemeContext';
 import { CityFacts } from '../components/CityFacts';
+import { normalizeForSearch } from '../utils/text';
 
 export const HomePage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
@@ -51,9 +52,9 @@ export const HomePage = () => {
   const categories = ['Sve', ...fetchedCategories];
 
   const filteredLocations = locations.filter((loc) => {
-    const query = searchQuery.toLowerCase().trim();
-    const titleText = (loc.title || (loc as any).title || '').toLowerCase();
-    const descText = (loc.description || '').toLowerCase();
+    const query = normalizeForSearch(searchQuery.trim());
+    const titleText = normalizeForSearch(loc.title || '');
+    const descText = normalizeForSearch(loc.description || '');
 
     const matchesSearch = query === '' || titleText.includes(query) || descText.includes(query);
     const matchesCategory = selectedCategory === 'Sve' || loc.categoryName === selectedCategory;
