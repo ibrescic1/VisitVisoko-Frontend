@@ -15,9 +15,3 @@ export const login = async (credentials: LoginRequest): Promise<LoginResponse> =
   }
   return response.data;
 };
-
-export const logout = () => {
-  localStorage.removeItem('token');
-};
-
-export const getToken = () => localStorage.getItem('token');

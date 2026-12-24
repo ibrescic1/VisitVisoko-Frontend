@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useTheme } from '../context/ThemeContext';
+import { getErrorMessage } from '../utils/apiError';
 
 export const LoginPage = () => {
   const [username, setUsername] = useState('');
@@ -22,7 +23,7 @@ export const LoginPage = () => {
       navigate('/admin'); 
     } catch (err) {
       console.error(err);
-      setError('Neispravno korisničko ime ili lozinka.');
+      setError(getErrorMessage(err, 'Prijava nije uspjela. Pokušajte ponovo.'));
     } finally {
       setLoading(false);
     }

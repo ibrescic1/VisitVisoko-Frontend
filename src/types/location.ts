@@ -9,6 +9,11 @@ export interface LocationDto {
   imageUrl: string;
   categoryId: number;
 }
+export type LocationInput = Omit<LocationDto, 'id' | 'categoryName'>;
+export interface CategoryDto {
+  id: number;
+  name: string;
+}
 export interface LocationParams {
   page?: number;
   pageSize?: number;

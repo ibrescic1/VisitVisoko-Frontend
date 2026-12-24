@@ -3,50 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getLocationById } from '../services/locationService';
 import type { LocationDto } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
-
-const checkIsAdmin = (): boolean => {
-  const token = localStorage.getItem('token');
-
-  if (!token) {
-    return false;
-  }
-
-  try {
-    const payloadBase64 = token.split('.')[1];
-
-    if (!payloadBase64) {
-      return false;
-    }
-
-    const base64 = payloadBase64
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-
-    const paddedBase64 = base64.padEnd(
-      base64.length + ((4 - (base64.length % 4)) % 4),
-      '='
-    );
-
-    const decodedJson = atob(paddedBase64);
-    const payload = JSON.parse(decodedJson);
-
-    const role =
-      payload[
-        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
-      ] ||
-      payload.role ||
-      payload.Role;
-
-    if (Array.isArray(role)) {
-      return role.includes('Admin');
-    }
-
-    return role === 'Admin';
-  } catch (error) {
-    console.error('Greška pri čitanju JWT tokena:', error);
-    return false;
-  }
-};
+import { isAdmin } from '../utils/auth';
 
 const getImageUrl = (url?: string) => {
   const fallbackImage =
@@ -85,8 +42,6 @@ export const LocationDetailsPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   const { isDarkMode } = useTheme();
-
-  const isAdmin = checkIsAdmin();
 
   useEffect(() => {
     if (!id) {
@@ -198,7 +153,7 @@ export const LocationDetailsPage = () => {
             ← Nazad na sve lokacije
           </Link>
 
-          {isAdmin && (
+          {isAdmin() && (
             <Link
               to={`/admin?edit=${location.id}`}
               style={{

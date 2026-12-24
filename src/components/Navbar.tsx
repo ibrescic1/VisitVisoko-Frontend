@@ -1,31 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { WeatherWidget } from './WeatherWidget';
+import { getToken, isAdmin, logout } from '../utils/auth';
 
 export const Navbar = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const token = localStorage.getItem('token');
-
-  const isAdmin = (): boolean => {
-    if (!token) return false;
-    try {
-      const payloadBase64 = token.split('.')[1];
-      const decodedJson = atob(payloadBase64);
-      const payload = JSON.parse(decodedJson);
-      const role =
-        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
-        payload.role ||
-        payload.Role;
-
-      return role === 'Admin';
-    } catch {
-      return false;
-    }
-  };
+  const token = getToken();
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    logout();
     navigate('/login');
   };
 

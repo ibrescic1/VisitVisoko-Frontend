@@ -1,17 +1,17 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getLocations } from '../services/locationService';
-import type { LocationDto } from '../types/location';
+import { useState, useEffect, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  createLocation,
+  deleteLocation,
+  getCategories,
+  getLocations,
+  updateLocation
+} from '../services/locationService';
+import type { CategoryDto, LocationDto, LocationInput } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
+import { getErrorMessage } from '../utils/apiError';
 
-interface CategoryDto {
-  id: number;
-  name: string;
-}
-
-const RAW_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5086';
-const BASE_URL = RAW_URL.replace(/\/api\/?$/, '').replace(/\/$/, '');
-const API_URL = `${BASE_URL}/api`;
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5086/api').replace(/\/api\/?$/, '');
 
 const getImageUrl = (url?: string) => {
   if (!url || url === 'string' || url.trim() === '') {
@@ -39,6 +39,12 @@ export const AdminPage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // "Uredi lokacije" na stranici lokacije vodi na /admin?edit=ID.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [requestedId] = useState<number>(() => Number(searchParams.get('edit')));
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -50,36 +56,42 @@ export const AdminPage = () => {
 
   const { isDarkMode } = useTheme();
 
-  const loadData = async () => {
-    getLocations().then(setLocations).catch(console.error);
-
-    try {
-      const res = await fetch(`${API_URL}/categories`);
-      if (res.ok) {
-        const data = await res.json();
-        setCategories(data);
-        if (data.length > 0 && !editingId) {
-          setCategoryId(data[0].id);
-        }
-      }
-    } catch (err) {
-      console.error('Greška pri dohvaćanju kategorija:', err);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const handleEdit = (loc: any) => {
+  const handleEdit = useCallback((loc: LocationDto) => {
     setEditingId(loc.id);
-    setTitle(loc.title || loc.name || '');
+    setTitle(loc.title || '');
     setDescription(loc.description || '');
     setAddress(loc.address || '');
     setImageUrl(loc.imageUrl || '');
     setLatitude(loc.latitude || 43.9878);
     setLongitude(loc.longitude || 18.1783);
-    setCategoryId(loc.categoryId || (categories[0]?.id ?? 1));
+    setCategoryId(loc.categoryId);
+  }, []);
+
+  useEffect(() => {
+    Promise.all([getLocations(), getCategories()])
+      .then(([loadedLocations, loadedCategories]) => {
+        setLocations(loadedLocations);
+        setCategories(loadedCategories);
+        setCategoryId(loadedCategories[0]?.id ?? 1);
+
+        const requested = loadedLocations.find((loc) => loc.id === requestedId);
+        if (requested) handleEdit(requested);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoadError(getErrorMessage(err, 'Greška pri učitavanju podataka.'));
+      })
+      .finally(() => setLoading(false));
+  }, [handleEdit, requestedId]);
+
+  const refreshLocations = async () => {
+    try {
+      setLocations(await getLocations());
+      setLoadError(null);
+    } catch (err) {
+      console.error(err);
+      setLoadError(getErrorMessage(err, 'Greška pri učitavanju podataka.'));
+    }
   };
 
   const resetForm = () => {
@@ -91,14 +103,13 @@ export const AdminPage = () => {
     setLatitude(43.9878);
     setLongitude(18.1783);
     setCategoryId(categories[0]?.id ?? 1);
+    if (searchParams.has('edit')) setSearchParams({}, { replace: true });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = localStorage.getItem('token');
 
-    const payload = {
-      id: editingId || 0,
+    const payload: LocationInput = {
       title,
       description,
       address,
@@ -108,51 +119,35 @@ export const AdminPage = () => {
       categoryId
     };
 
-    const url = editingId
-      ? `${API_URL}/locations/${editingId}`
-      : `${API_URL}/locations`;
-
-    const method = editingId ? 'PUT' : 'POST';
-
     try {
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        alert(editingId ? 'Lokacija uspješno izmijenjena!' : 'Nova lokacija dodana!');
-        resetForm();
-        loadData();
+      if (editingId) {
+        await updateLocation(editingId, payload);
       } else {
-        alert('Greška pri spremanju lokacije.');
+        await createLocation(payload);
       }
     } catch (err) {
       console.error(err);
-      alert('Mrežna greška pri spajanju na API.');
+      alert(getErrorMessage(err, 'Greška pri spremanju lokacije.'));
+      return;
     }
+
+    alert(editingId ? 'Lokacija uspješno izmijenjena!' : 'Nova lokacija dodana!');
+    resetForm();
+    refreshLocations();
   };
 
   const handleDelete = async (id: number) => {
     if (!confirm('Jeste li sigurni da želite obrisati ovu lokaciju?')) return;
-    const token = localStorage.getItem('token');
 
     try {
-      const res = await fetch(`${API_URL}/locations/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      if (res.ok) {
-        loadData();
-      }
+      await deleteLocation(id);
     } catch (err) {
       console.error(err);
+      alert(getErrorMessage(err, 'Greška pri brisanju lokacije.'));
+      return;
     }
+
+    refreshLocations();
   };
 
   return (
@@ -163,6 +158,10 @@ export const AdminPage = () => {
       minHeight: 'calc(100vh - 70px)'
     }}>
       <h1 style={{ marginBottom: '2rem' }}>Admin Control Panel - Upravljanje Lokacijama</h1>
+
+      {loadError && (
+        <p role="alert" style={{ color: '#ef4444', fontWeight: '600', marginBottom: '1.5rem' }}>{loadError}</p>
+      )}
 
       <form onSubmit={handleSubmit} style={{
         backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
@@ -175,7 +174,11 @@ export const AdminPage = () => {
         gridTemplateColumns: '1fr 1fr'
       }}>
         <h2 style={{ gridColumn: '1 / -1', margin: 0 }}>
-          {editingId ? `Uredi lokaciju (ID: ${editingId})` : 'Dodaj novu lokaciju'}
+          {loading
+            ? 'Učitavanje podataka...'
+            : editingId
+            ? `Uredi lokaciju (ID: ${editingId})`
+            : 'Dodaj novu lokaciju'}
         </h2>
 
         <input
@@ -192,6 +195,7 @@ export const AdminPage = () => {
           placeholder="Adresa"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
+          required
           style={{ padding: '0.6rem', borderRadius: '6px' }}
         />
 
@@ -235,6 +239,7 @@ export const AdminPage = () => {
           placeholder="Detaljan opis..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          required
           rows={3}
           style={{ padding: '0.6rem', borderRadius: '6px', gridColumn: '1 / -1' }}
         />
@@ -258,7 +263,7 @@ export const AdminPage = () => {
         />
 
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '1rem' }}>
-          <button type="submit" style={{ padding: '0.75rem 1.5rem', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+          <button type="submit" disabled={loading} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.6 : 1 }}>
             {editingId ? 'Spremi izmjene' : 'Kreiraj lokaciju'}
           </button>
           {editingId && (
