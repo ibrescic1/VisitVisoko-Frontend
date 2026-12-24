@@ -1,25 +1,13 @@
 import { Link } from 'react-router-dom';
 import type { LocationDto } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
+import { getImageUrl, showPlaceholder } from '../utils/image';
 
 interface LocationCardProps {
   location: LocationDto;
   isFavorite: boolean;
   onToggleFavorite: (id: number) => void;
 }
-
-const getImageUrl = (url?: string) => {
-  if (!url || url === 'string' || url.trim() === '') {
-    return 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80';
-  }
-
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url;
-  }
-
-  const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5086/api').replace('/api', '');
-  return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
-};
 
 export const LocationCard = ({ location, isFavorite, onToggleFavorite }: LocationCardProps) => {
   const { isDarkMode } = useTheme();
@@ -79,9 +67,7 @@ export const LocationCard = ({ location, isFavorite, onToggleFavorite }: Locatio
       <img
         src={getImageUrl(location.imageUrl)}
         alt={displayTitle}
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80';
-        }}
+        onError={showPlaceholder}
         style={{ width: '100%', height: '200px', objectFit: 'cover' }}
       />
 

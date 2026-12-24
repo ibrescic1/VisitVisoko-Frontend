@@ -4,35 +4,7 @@ import { getLocationById } from '../services/locationService';
 import type { LocationDto } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
 import { isAdmin } from '../utils/auth';
-
-const getImageUrl = (url?: string) => {
-  const fallbackImage =
-    'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1000&q=80';
-
-  if (!url || url === 'string' || url.trim() === '') {
-    return fallbackImage;
-  }
-
-  let cleanUrl = url.trim().replace(/\\/g, '/');
-
-  if (
-    cleanUrl.startsWith('http://') ||
-    cleanUrl.startsWith('https://')
-  ) {
-    return cleanUrl;
-  }
-
-  if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(cleanUrl)) {
-    cleanUrl += '.jpg';
-  }
-
-  const baseUrl = (
-    import.meta.env.VITE_API_BASE_URL ||
-    'http://localhost:5086/api'
-  ).replace(/\/api\/?$/, '');
-
-  return `${baseUrl}${cleanUrl.startsWith('/') ? '' : '/'}${cleanUrl}`;
-};
+import { getImageUrl, showPlaceholder } from '../utils/image';
 
 export const LocationDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -199,16 +171,7 @@ export const LocationDetailsPage = () => {
             <img
               src={getImageUrl(location.imageUrl)}
               alt={locationTitle}
-              onError={(e) => {
-                const image = e.currentTarget;
-
-                if (!image.dataset.fallback) {
-                  image.dataset.fallback = 'true';
-
-                  image.src =
-                    'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1000&q=80';
-                }
-              }}
+              onError={showPlaceholder}
               style={{
                 width: '100%',
                 height: '100%',

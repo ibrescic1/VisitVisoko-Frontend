@@ -10,30 +10,7 @@ import {
 import type { CategoryDto, LocationDto, LocationInput } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
 import { getErrorMessage } from '../utils/apiError';
-
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5086/api').replace(/\/api\/?$/, '');
-
-const getImageUrl = (url?: string) => {
-  if (!url || url === 'string' || url.trim() === '') {
-    return 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80';
-  }
-
-  let cleanUrl = url.replace(/\\/g, '/');
-
-  if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(cleanUrl) && !cleanUrl.startsWith('http')) {
-    cleanUrl += '.jpg';
-  }
-
-  if (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')) {
-    return cleanUrl;
-  }
-
-  if (!cleanUrl.startsWith('/')) {
-    cleanUrl = `/${cleanUrl}`;
-  }
-
-  return `${BASE_URL}${cleanUrl}`;
-};
+import { getImageUrl, showPlaceholder } from '../utils/image';
 
 export const AdminPage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
@@ -294,6 +271,7 @@ export const AdminPage = () => {
                 <img
                   src={getImageUrl(loc.imageUrl)}
                   alt={loc.title || loc.name || 'Lokacija'}
+                  onError={showPlaceholder}
                   style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '6px' }}
                 />
               </td>
