@@ -1,4 +1,5 @@
 import { useTheme } from '../context/ThemeContext';
+import { showPlaceholder } from '../utils/image';
 
 interface FactItem {
   image: string;
@@ -32,20 +33,20 @@ export const CityFacts = () => {
     {
       image: 'https://cdn.pixabay.com/photo/2021/03/08/12/06/oxford-shoes-6078951_1280.jpg',
       title: 'Tradicija kožarstva',
-      tag: 'Zanatsvo 👞',
+      tag: 'Zanatstvo 👞',
       desc: 'Visoko je stoljećima centar prerade kože na Balkanu. Prva zanatska zadruga za preradu kože i krzna osnovana je ovdje prije više od 500 godina.'
     },
     {
       image: 'https://upload.wikimedia.org/wikipedia/commons/0/04/Okoliste._Neolithic_settlement_5200_BC._Bosnia_and_Herzegovina_%28cropped%29.jpg?utm_source=hr.wikipedia.org&utm_campaign=index&utm_content=original',
       title: 'Neolitsko naselje Okolišće',
       tag: 'Arheologija 🏺',
-      desc: 'Jedno od najvećih neolitskih naselja Butmirske kulture u jugoistočnoj Evropi (oko 5200–4500. p.n.e.). Predstavlja jedno od najranijih protourbanih naselja na Balkanu.'
+      desc: 'Jedno od najvećih neolitskih naselja Butmirske kulture u jugoistočnoj Evropi (oko 5200–4500. p. n. e.). Predstavlja jedno od najranijih protourbanih naselja na Balkanu.'
     },
     {
       image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxVc6Z_wJGXRrHrh6JVzNrMQ00yoZke4F0Tcc3Fszb3xzxO105a9_wddiO&s=10',
       title: 'Festival kulture Kulin Ban',
       tag: 'Manifestacija & Tradicija 🏰',
-      desc: 'Kulturna i historijska manifestacija koja se svake godine održava u Visokom krajem augusta u čast Povelje Kulina bana (1189.). Oživljava srednjovjekovnu Bosnu kroz filmove, koncerte izložbe i radionice.'
+      desc: 'Kulturna i historijska manifestacija koja se svake godine održava u Visokom krajem augusta u čast Povelje Kulina bana (1189.). Oživljava srednjovjekovnu Bosnu kroz filmove, koncerte, izložbe i radionice.'
     },
     {
       image: 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Matrak%C3%A7%C4%B1_Nasuh_-_%C4%B0stanbul.jpg?utm_source=bs.wikipedia.org&utm_campaign=index&utm_content=original',
@@ -82,7 +83,7 @@ export const CityFacts = () => {
 
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
         gap: '1.75rem'
       }}>
         {facts.map((f, i) => (
@@ -107,6 +108,7 @@ export const CityFacts = () => {
                 src={f.image}
                 alt={f.title}
                 loading="lazy"
+                onError={showPlaceholder}
                 style={{
                   width: '100%',
                   height: '100%',
