@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useTheme } from '../context/ThemeContext';
+import { getErrorMessage } from '../utils/apiError';
+import { usePageTitle } from '../utils/usePageTitle';
 
 export const LoginPage = () => {
   const [username, setUsername] = useState('');
@@ -10,6 +12,7 @@ export const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { isDarkMode } = useTheme();
+  usePageTitle('Prijava');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +25,7 @@ export const LoginPage = () => {
       navigate('/admin'); 
     } catch (err) {
       console.error(err);
-      setError('Neispravno korisničko ime ili lozinka.');
+      setError(getErrorMessage(err, 'Prijava nije uspjela. Pokušajte ponovo.'));
     } finally {
       setLoading(false);
     }
@@ -75,6 +78,8 @@ export const LoginPage = () => {
             </label>
             <input
               type="text"
+              autoComplete="username"
+              autoCapitalize="none"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -102,6 +107,7 @@ export const LoginPage = () => {
             </label>
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

@@ -3,79 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import { getLocationById } from '../services/locationService';
 import type { LocationDto } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
-
-const checkIsAdmin = (): boolean => {
-  const token = localStorage.getItem('token');
-
-  if (!token) {
-    return false;
-  }
-
-  try {
-    const payloadBase64 = token.split('.')[1];
-
-    if (!payloadBase64) {
-      return false;
-    }
-
-    const base64 = payloadBase64
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-
-    const paddedBase64 = base64.padEnd(
-      base64.length + ((4 - (base64.length % 4)) % 4),
-      '='
-    );
-
-    const decodedJson = atob(paddedBase64);
-    const payload = JSON.parse(decodedJson);
-
-    const role =
-      payload[
-        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
-      ] ||
-      payload.role ||
-      payload.Role;
-
-    if (Array.isArray(role)) {
-      return role.includes('Admin');
-    }
-
-    return role === 'Admin';
-  } catch (error) {
-    console.error('Greška pri čitanju JWT tokena:', error);
-    return false;
-  }
-};
-
-const getImageUrl = (url?: string) => {
-  const fallbackImage =
-    'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1000&q=80';
-
-  if (!url || url === 'string' || url.trim() === '') {
-    return fallbackImage;
-  }
-
-  let cleanUrl = url.trim().replace(/\\/g, '/');
-
-  if (
-    cleanUrl.startsWith('http://') ||
-    cleanUrl.startsWith('https://')
-  ) {
-    return cleanUrl;
-  }
-
-  if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(cleanUrl)) {
-    cleanUrl += '.jpg';
-  }
-
-  const baseUrl = (
-    import.meta.env.VITE_API_BASE_URL ||
-    'http://localhost:5086/api'
-  ).replace(/\/api\/?$/, '');
-
-  return `${baseUrl}${cleanUrl.startsWith('/') ? '' : '/'}${cleanUrl}`;
-};
+import { isAdmin } from '../utils/auth';
+import { getImageUrl, showPlaceholder } from '../utils/image';
+import { usePageTitle } from '../utils/usePageTitle';
 
 export const LocationDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -85,8 +15,7 @@ export const LocationDetailsPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   const { isDarkMode } = useTheme();
-
-  const isAdmin = checkIsAdmin();
+  usePageTitle(location?.title);
 
   useEffect(() => {
     if (!id) {
@@ -159,12 +88,12 @@ export const LocationDetailsPage = () => {
 
   return (
     <div
+      className="page"
       style={{
         width: '100%',
         minHeight: 'calc(100vh - 70px)',
         backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
         color: isDarkMode ? '#f8fafc' : '#0f172a',
-        padding: '2.5rem 3rem',
         boxSizing: 'border-box',
       }}
     >
@@ -198,7 +127,7 @@ export const LocationDetailsPage = () => {
             ← Nazad na sve lokacije
           </Link>
 
-          {isAdmin && (
+          {isAdmin() && (
             <Link
               to={`/admin?edit=${location.id}`}
               style={{
@@ -234,9 +163,9 @@ export const LocationDetailsPage = () => {
           }}
         >    
           <div
+            className="details-image"
             style={{
               width: '100%',
-              height: '520px',
               overflow: 'hidden',
               backgroundColor: isDarkMode ? '#0f172a' : '#f1f5f9',
             }}
@@ -244,16 +173,7 @@ export const LocationDetailsPage = () => {
             <img
               src={getImageUrl(location.imageUrl)}
               alt={locationTitle}
-              onError={(e) => {
-                const image = e.currentTarget;
-
-                if (!image.dataset.fallback) {
-                  image.dataset.fallback = 'true';
-
-                  image.src =
-                    'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1000&q=80';
-                }
-              }}
+              onError={showPlaceholder}
               style={{
                 width: '100%',
                 height: '100%',
@@ -263,11 +183,7 @@ export const LocationDetailsPage = () => {
             />
           </div>
 
-          <div
-            style={{
-              padding: '2rem',
-            }}
-          >
+          <div className="details-text">
             <div
               style={{
                 display: 'flex',
@@ -279,8 +195,8 @@ export const LocationDetailsPage = () => {
               }}
             >
               <h1
+                className="details-title"
                 style={{
-                  fontSize: '2.25rem',
                   margin: 0,
                   color: isDarkMode ? '#f8fafc' : '#0f172a',
                 }}
@@ -355,7 +271,7 @@ export const LocationDetailsPage = () => {
             style={{
               borderRadius: '12px',
               overflow: 'hidden',
-              height: '350px',
+              height: 'clamp(260px, 50vh, 350px)',
               boxShadow: isDarkMode
                 ? '0 4px 12px rgba(0,0,0,0.4)'
                 : '0 4px 6px -1px rgba(0,0,0,0.1)',
@@ -401,9 +317,9 @@ export const LocationDetailsPage = () => {
           </div>
 
           <div
+            className="details-qr"
             style={{
               marginTop: '3rem',
-              padding: '2rem',
               backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
               borderRadius: '12px',
               border: isDarkMode
@@ -414,9 +330,7 @@ export const LocationDetailsPage = () => {
                 : '0 4px 6px -1px rgba(0,0,0,0.05)',
             }}
           >
-            <div style={{
-              marginTop: '2rem',
-              padding: '1.5rem',
+            <div className="details-qr-inner" style={{
               backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
               borderRadius: '12px',
               border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',

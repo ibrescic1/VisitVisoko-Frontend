@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<title>Visočke piramide kroz vrijeme</title>
+<meta name="description" content="3D animacija gradnje visočkih piramida, na bosanskom. Ljudi stižu u dolinu, krče šumu, lome kamen, vuku blokove uz rampe, kopaju tunele Ravne i zidaju piramide Sunca, Mjeseca, Zmaja, Ljubavi i Hram Majke Zemlje, sve do zlatnog vrha i noćne svečanosti. Drugi prikaz vodi kroz geologiju i historiju doline od miocenskog jezera do danas. Kamera se okreće mišem ili prstom.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1814);--ink:light-dark(#14201b,#eaf0ec);--tiho:light-dark(#4b5a53,#a9b8b0);--crta:light-dark(#d5dcd8,#2b3b34);--tama:#13231d;--tama2:#20372e;--kamen:#d9d2c3;--cilim:#c22f38}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.datum{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.02;margin:0;letter-spacing:.002em;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid #ffffff;outline-offset:2px;box-shadow:0 0 0 6px var(--cilim)}
+.traka{padding-block:clamp(40px,6vw,84px);padding-inline:max(5vw,16px)}
+.traka>*{max-width:1240px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#ekran{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(300px,1fr) auto;background:var(--tama);color:#fff}
+#ekran header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;padding:12px max(16px,2vw)}
+h1{font-size:clamp(30px,3.6vw,44px)}
+.izbor{display:flex;background:var(--tama2);padding:4px;border-radius:6px}
+.izbor button{border:0;background:none;border-radius:4px;padding:0 16px;min-height:44px;color:var(--kamen);font-weight:600}
+.izbor button[aria-pressed=true]{background:#fff;color:#14201b}
+#scena{position:relative;overflow:hidden;background:#8fa6b8 url(poster.jpg) center/cover;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#platno{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s;cursor:grab}
+#platno.ima{opacity:1}#platno.vuce{cursor:grabbing}
+#natpisi{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nat{position:absolute;left:0;top:0;display:grid;justify-items:center;will-change:transform;transition:opacity .35s;opacity:0}
+.nat.v{opacity:1}
+.nat b,.nat button{pointer-events:auto;border:0;background:var(--tama);color:#fff;border-radius:4px;padding:5px 10px 6px;font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap;text-align:center}
+.nat b{pointer-events:none;background:#fff;color:#14201b}
+.nat button small{display:block;font-size:13px;font-weight:400;color:var(--kamen)}
+.nat button:hover{background:var(--cilim)}.nat button:hover small{color:#fff}
+.nat i{width:2px;height:26px;background:#fff;box-shadow:0 0 0 1px rgb(19 35 29/.55)}
+#zastor{position:absolute;inset:0;background:#0a1410;opacity:0;pointer-events:none}
+#oznaka{position:absolute;left:max(16px,2vw);top:14px;background:rgb(19 35 29/.86);color:#fff;font-weight:600;font-size:15px;padding:5px 10px 6px;border-radius:4px;line-height:1.25}
+#mjesta{position:absolute;right:max(16px,2vw);top:50%;translate:0 -50%;display:grid;gap:4px;margin:0;padding:0;list-style:none}
+#mjesta button{width:100%;text-align:left;border:0;background:rgb(19 35 29/.86);border-radius:4px;padding:6px 12px 7px;min-height:44px;line-height:1.2;font-weight:600;font-size:15px}
+#mjesta small{display:block;font-weight:400;font-size:13px;color:var(--kamen)}
+#mjesta button:hover{background:var(--tama2)}#mjesta button[aria-pressed=true]{background:#fff;color:#14201b}#mjesta button[aria-pressed=true] small{color:#4b5a53}
+#zum{position:absolute;left:max(16px,2vw);bottom:14px;display:flex;gap:4px}
+#zum button{height:44px;min-width:44px;border:0;border-radius:4px;background:rgb(19 35 29/.86);font-weight:600;padding:0 12px;display:grid;place-items:center}
+#zum button:hover{background:var(--tama2)}#zum svg{display:block}
+#ceka{position:absolute;inset:auto 0 0 0;background:var(--tama);padding:10px max(16px,2vw) 12px}
+#ceka div{height:4px;background:var(--tama2);margin-top:8px}#ceka span{display:block;height:100%;width:4%;background:#fff;transition:width .3s}
+#donja{padding:0 max(16px,2vw) 18px}
+.linija{position:relative;padding-top:6px}
+#vrijeme{appearance:none;-webkit-appearance:none;display:block;width:100%;height:30px;margin:0;background:none;cursor:pointer;position:relative;z-index:1}
+#vrijeme::-webkit-slider-runnable-track{height:5px;background:linear-gradient(90deg,#fff var(--p,0%),#3c564b var(--p,0%))}
+#vrijeme::-moz-range-track{height:5px;background:#3c564b}#vrijeme::-moz-range-progress{height:5px;background:#fff}
+#vrijeme::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:20px;margin-top:-16px;border:0;border-radius:0;background:var(--cilim);clip-path:polygon(42% 0,58% 0,58% 25%,72% 25%,72% 50%,86% 50%,86% 75%,100% 75%,100% 100%,0 100%,0 75%,14% 75%,14% 50%,28% 50%,28% 25%,42% 25%)}
+#vrijeme::-moz-range-thumb{width:26px;height:20px;border:0;border-radius:0;background:var(--cilim);clip-path:polygon(42% 0,58% 0,58% 25%,72% 25%,72% 50%,86% 50%,86% 75%,100% 75%,100% 100%,0 100%,0 75%,14% 75%,14% 50%,28% 50%,28% 25%,42% 25%)}
+#stanice{position:relative;list-style:none;margin:-4px 0 0;padding:0;height:36px}
+#stanice li{position:absolute;top:0}
+#stanice button{border:0;background:none;padding:0 6px 0 0;min-height:34px;font-size:14.5px;color:var(--kamen);white-space:nowrap;text-align:left}
+#stanice button::before{content:"";display:block;width:2px;height:7px;background:#6f887d;margin-bottom:2px}
+#stanice button:hover{color:#fff}#stanice button[aria-current]{color:#fff;font-weight:700}#stanice button[aria-current]::before{background:#fff}
+.opis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:start;margin-top:8px}
+#tekstovi{display:grid}
+#tekstovi article{grid-area:1/1;visibility:hidden;display:grid;grid-template-columns:minmax(170px,.62fr) minmax(0,1.7fr);gap:4px 28px;align-content:start}
+#tekstovi article.sad{visibility:visible}
+.datum{font-size:clamp(28px,3vw,42px);color:#fff}
+#tekstovi h2{font-size:clamp(23px,2vw,28px);margin-bottom:4px}
+#tekstovi p{max-width:70ch;color:#e4e9e6;font-size:17px;line-height:1.45}
+#tekstovi .nalaz{margin-top:6px;color:#fff}
+#tekstovi .nalaz b{background:#fff;color:#14201b;padding:0 6px;border-radius:3px;margin-right:4px}
+.dugmad{display:flex;gap:4px}
+.dugmad button{border:0;border-radius:4px;background:var(--tama2);min-width:48px;height:52px;display:grid;place-items:center;font-weight:700}
+.dugmad button:hover{background:#2d4a3f}
+#pusti{background:var(--cilim);min-width:128px;grid-auto-flow:column;gap:8px;padding:0 16px}#pusti:hover{background:#a6252e}
+@media(max-width:1020px),(max-height:830px){#mjesta{inset:auto 0 0 0;translate:none;display:flex;overflow-x:auto;padding:8px max(16px,2vw);scrollbar-width:none}#mjesta::-webkit-scrollbar{display:none}#mjesta li{flex:none}#zum{bottom:auto;top:14px;left:auto;right:max(16px,2vw)}}
+@media(max-width:1020px){#stanice{display:none}}
+@media(max-width:760px){.opis{grid-template-columns:minmax(0,1fr)}.dugmad{order:-1}#pusti{flex:1}.dugmad button{flex:1}#tekstovi article{grid-template-columns:minmax(0,1fr)}#ekran{grid-template-rows:auto minmax(48svh,1fr) auto}.izbor{width:100%}.izbor button{flex:1;padding:0 6px}#zum{top:auto;bottom:74px}}
+</style>
+<main>
+<section id="ekran" aria-label="3D prikaz visočke doline kroz vrijeme">
+  <header>
+    <h1>Visočke piramide kroz vrijeme</h1>
+    <div class="izbor" role="group" aria-label="Šta prikazati">
+      <button id="m-gradnja" aria-pressed="true">Gradnja piramida</button>
+      <button id="m-historija" aria-pressed="false">Geologija i historija</button>
+    </div>
+  </header>
+  <div id="scena">
+    <canvas id="platno" role="img" aria-label="Trodimenzionalni prikaz visočke doline. Prevlačenjem se okreće kamera."></canvas>
+    <div id="zastor"></div>
+    <div id="natpisi"></div>
+    <p id="oznaka" hidden>Zamišljena gradnja</p>
+    <ul id="mjesta" aria-label="Priđi mjestu"></ul>
+    <div id="zum">
+      <button id="blize" aria-label="Približi"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M9 2v14M2 9h14"/></svg></button>
+      <button id="dalje" aria-label="Udalji"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M2 9h14"/></svg></button>
+      <button id="vrati" hidden>Vrati kameru</button>
+      <button id="puni" aria-label="Puni ekran"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button>
+    </div>
+    <div id="ceka" role="status"><span id="cekaTekst" style="all:unset">Pripremam gradilište…</span><div><span id="cekaTraka"></span></div></div>
+  </div>
+  <div id="donja">
+    <div class="linija">
+      <input id="vrijeme" type="range" min="0" max="128" step="0.05" value="0" aria-label="Vrijeme">
+      <ol id="stanice"></ol>
+    </div>
+    <div class="opis">
+      <div id="tekstovi" aria-live="polite">
+        <article data-m="historija" data-k="15 mil."><div class="datum">prije oko 15 miliona godina</div><div><h2>Jezero od Sarajeva do Zenice</h2><p>Dolinu Visokog pokriva jezero okruženo planinama. Na dnu se talože glina, lapor i pijesak. U pijesku ostaju otisci lišća hrasta, bukve i kestena.</p></div></article>
+        <article data-m="historija" data-k="10 mil."><div class="datum">prije oko 10 miliona godina</div><div><h2>Rijeke nasipaju šljunak</h2><p>S planina stižu šljunak i pijesak i pune jezero. Karbonat iz vode veže valutice u konglomerat, tvrdu prirodnu stijenu koja liči na beton.</p></div></article>
+        <article data-m="historija" data-k="6 mil."><div class="datum">prije oko 6 miliona godina</div><div><h2>Jezero nestaje, slojevi se savijaju</h2><p>Pritisak izdiže dno jezera i savija ga u svod. Na sjevernoj strani budućeg brda konglomerat ostaje nagnut prema sjeveru, danas 11 do 23 stepena.</p></div></article>
+        <article data-m="historija" data-k="ledena doba"><div class="datum">posljednjih 2,6 miliona godina</div><div><h2>Rijeke i led oblikuju brda</h2><p>Bosna i Fojnica odnose mekšu stijenu. Tvrdi nagnuti konglomerat troši se sporije i ostaje kao ravna trokutasta padina. Geolozi takav oblik zovu flatiron.</p></div></article>
+        <article data-m="historija" data-k="5200. p. n. e."><div class="datum">oko 5200. prije nove ere</div><div><h2>Okolište, veliko naselje u dolini</h2><p>Oko šest kilometara sjeverozapadno od današnjeg grada živi 1.500 do 3.500 ljudi butmirske kulture. Bave se zemljoradnjom i stočarstvom. U pozadini je Visočica, već u obliku koji danas znamo.</p></div></article>
+        <article data-m="historija" data-k="1355."><div class="datum">1355. godina</div><div><h2>Grad Visoki na vrhu Visočice</h2><p>Ban Tvrtko I u povelji prvi put spominje grad Visoki. Zidovi su debeli oko dva metra, a uz njih je podgrađe Podvisoki. U dolini su Mile, mjesto krunisanja bosanskih kraljeva.</p></div></article>
+        <article data-m="historija" data-k="1477."><div class="datum">1477. godina</div><div><h2>Život silazi u dolinu</h2><p>Poslije osmanskog osvajanja Ajas-beg gradi hamam, mekteb, medresu, tekiju, vodovod i most na Bosni. Grad na brdu je napušten prije 1503.</p></div></article>
+        <article data-m="historija" data-k="1882."><div class="datum">1882. do 1912.</div><div><h2>Pruga, požar i crijep</h2><p>Željeznička stanica izgrađena je 1882. U požaru 11. novembra 1911. izgori oko 450 zgrada, a grad se od proljeća 1912. obnavlja u cigli i crijepu.</p></div></article>
+        <article data-m="historija" data-k="2005."><div class="datum">2005. i 2006.</div><div><h2>Brda dobijaju imena piramida</h2><p>Semir Osmanagić u oktobru 2005. objavljuje da je Visočica piramida. Iskopavanja od 2006. skidaju zemlju i otkrivaju ispucale ploče konglomerata. Geolozi iz Tuzle iste godine zaključuju da je brdo prirodno.</p></div></article>
+        <article data-m="historija" data-k="Ravne"><div class="datum">od 2006.</div><div><h2>Tuneli Ravne</h2><p>Ulaz je oko 2,8 km od vrha Visočice. Hodnici prate granicu pješčara i konglomerata, a 2006. su bila prohodna 342 metra. Jedno objašnjenje je stari rudnik zlata. Svijetle linije su shema, nisu nacrt.</p></div></article>
+        <article data-m="historija" data-k="danas"><div class="datum">danas</div><div><h2>Prirodna brda i poznata priča</h2><p>Pet brda i tuneli su turistički kompleks koji obilaze hiljade ljudi godišnje. Stari grad Visoki je nacionalni spomenik. Nijedno naučno istraživanje nije pronašlo piramidu.</p></div></article>
+        <article data-m="gradnja" data-k="Dolazak" class="sad"><div class="datum">prvo proljeće</div><div><h2>Graditelji gaze preko Bosne</h2><p>Kolona stiže u šumovitu dolinu. Nose alat, hranu i užad, a zalihe vuku na saonicama. Tamo gdje će stajati piramide još su samo zaravan i šuma.</p></div></article>
+        <article data-m="gradnja" data-k="Krčenje"><div class="datum">prvo ljeto</div><div><h2>Sijeku šumu i mjere temelj</h2><p>Drvosječe krče zaravan, a trupce čuvaju za saonice, skele i pragove. Mjernici zabijaju kolce, zatežu užad i krečom iscrtavaju kvadrat sa stranicom od oko 750 metara.</p></div></article>
+        <article data-m="gradnja" data-k="Tabor"><div class="datum">prva jesen</div><div><h2>Tabor uz rijeku</h2><p>Radnici žive u šatorima i kolibama ispod gradilišta. Uveče se uz vatre kuha, popravlja alat i dogovara posao za sutra.</p></div></article>
+        <article data-m="gradnja" data-k="Kamen"><div class="datum">druga godina</div><div><h2>Blokovi iz stijene</h2><p>Zapadno od temelja klesari otvaraju kamenolom. U stijenu zabijaju drvene klinove, cijepaju je i tešu blokove teške više tona.</p></div></article>
+        <article data-m="gradnja" data-k="Rijeka"><div class="datum">druga godina</div><div><h2>Kamen stiže i rijekom</h2><p>Dio blokova plovi Fojnicom na splavovima od trupaca. Na pristaništu ih dizalica s polugom prebacuje na saonice.</p></div></article>
+        <article data-m="gradnja" data-k="Vuča"><div class="datum">treća godina</div><div><h2>Dvadesetak ljudi na jedan blok</h2><p>Ekipa vuče saonice preko drvenih pragova, a dvojica guraju straga. Put vodi uz zemljanu rampu koja se penje oko piramide.</p></div></article>
+        <article data-m="gradnja" data-k="Zidanje"><div class="datum">od 3. do 24. godine</div><div><h2>Piramida Sunca raste red po red</h2><p>Na radnoj plohi blokove guraju do ruba i namještaju polugama. Kad je red gotov, počinje novi, a rampa se produžava. Do vrha ih je 170.</p></div></article>
+        <article data-m="gradnja" data-k="Tuneli"><div class="datum">deseta godina</div><div><h2>Ispod doline kopaju tunele</h2><p>Kod Ravnih kopači uz baklje probijaju hodnike kroz konglomerat. Nosači iznose zemlju u korpama, a tesari podupiru strop. Na kraju hodnici povezuju cijeli kompleks.</p></div></article>
+        <article data-m="gradnja" data-k="Kompleks"><div class="datum">od 12. do 26. godine</div><div><h2>Grade se i ostale piramide</h2><p>Istovremeno rastu piramida Mjeseca, piramida Ljubavi, Hram Majke Zemlje i piramida Zmaja. U Vratnici nosači korpama nasipaju humku.</p></div></article>
+        <article data-m="gradnja" data-k="Vrh"><div class="datum">28. godina</div><div><h2>Posljednji kamen</h2><p>Zlatni vrh kreće uz drvenu skelu. Jedni ga vuku užadima, drugi guraju, a ostali sa stepenica gledaju kako sjeda na mjesto.</p></div></article>
+        <article data-m="gradnja" data-k="Obloga"><div class="datum">30. godina</div><div><h2>Rampe nestaju, strane postaju glatke</h2><p>Radnici silaze od vrha prema dnu. Usput uklanjaju rampe i slažu svijetlu kamenu oblogu.</p></div></article>
+        <article data-m="gradnja" data-k="Noć"><div class="datum">noć poslije završetka</div><div><h2>Baklje uz sve ivice</h2><p>Kad padne mrak, narod se okuplja pod piramidom Sunca. Baklje gore uz ivice svih pet piramida.</p></div></article>
+        <article data-m="gradnja" data-k="Kraj"><div class="datum">sljedeće jutro</div><div><h2>Dovršen kompleks</h2><p>Sunce izlazi iznad pet piramida i humke u Vratnici. Povuci sliku da okreneš kameru ili izaberi mjesto s popisa i gledaj kako se gradi.</p></div></article>
+      </div>
+      <div class="dugmad" role="group" aria-label="Upravljanje animacijom">
+        <button id="pret" aria-label="Prethodno poglavlje"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h3v14H4zM17 3v14L8 10z"/></svg></button>
+        <button id="pusti"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path id="ikona" d="M2 1l15 9-15 9z"/></svg><span id="pustiTekst">Pusti</span></button>
+        <button id="sljed" aria-label="Sljedeće poglavlje"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M13 3h3v14h-3zM3 3v14l9-7z"/></svg></button>
+        <button id="brzina" aria-label="Brzina">1×</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.brda h2,.uvod{max-width:66ch;margin-top:12px;margin-bottom:clamp(24px,3vw,40px)}
+.traka>.uvod{margin-inline:max(0px,calc((100% - 1240px)/2)) auto}
+#kartice{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(28px,3vw,44px) clamp(18px,2vw,28px)}
+.kar{grid-column:span 2;display:grid;align-content:start}
+.kar.vel{grid-column:span 3}
+.uporedi{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--tama)}
+.kar.vel .uporedi{aspect-ratio:16/9}
+.uporedi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.uporedi img+img{clip-path:inset(0 0 0 var(--x,50%))}
+.uporedi::after{content:"";position:absolute;inset-block:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff}
+.uporedi.jedna::after{display:none}
+.uporedi span{position:absolute;bottom:8px;background:var(--tama);color:#fff;font-size:14px;font-weight:600;padding:2px 8px 3px;border-radius:3px}
+.uporedi span:first-of-type{left:8px}.uporedi span+span{right:8px;background:var(--cilim)}
+.uporedi input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.uporedi:focus-within{outline:3px solid var(--cilim);outline-offset:2px}
+.kar h3{font-size:30px;margin-top:14px}
+.kar h3 small{font:600 16px/1.3 "Sofia Sans",sans-serif;display:block;color:var(--tiho);margin-top:4px}
+.kar dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:10px 0 12px}
+.kar dt{color:var(--tiho)}.kar dd{margin:0;font-weight:600}
+.kar p{max-width:60ch}
+.dva{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kar button{border:0;border-radius:4px;min-height:44px;padding:0 16px;background:var(--cilim);color:#fff;font-weight:600}
+.kar button:hover{background:#a6252e}.kar button+button{background:light-dark(#e6ebe8,#20372e);color:var(--ink)}.kar button+button:hover{background:light-dark(#d5dcd8,#2d4a3f)}
+@media(max-width:900px){.kar,.kar.vel{grid-column:span 3}.kar:last-child{grid-column:span 6}.kar:last-child .uporedi{aspect-ratio:21/9}}
+@media(max-width:600px){.kar,.kar.vel{grid-column:span 6}.kar:last-child .uporedi{aspect-ratio:16/9}}
+</style>
+<section class="traka brda" aria-labelledby="n-brda">
+  <h2 id="n-brda">Sva mjesta u kompleksu</h2>
+  <p class="uvod">Povuci crtu preko slike: lijevo je brdo danas, desno dovršena piramida iz animacije.</p>
+  <div id="kartice">
+    <div class="kar vel" data-id="sunce"><h3>Visočica<small>„Piramida Sunca”</small></h3><dl><dt>Vrh</dt><dd>766 m nad morem</dd><dt>Tvrdnja</dt><dd>piramida viša od 220 m</dd></dl><p>Donja trećina brda je pješčar, a iznad njega leži debeo konglomerat. Slojevi na sjevernoj i istočnoj strani nagnuti su u istom smjeru kao padina, zato strane izgledaju ravno.</p></div>
+    <div class="kar vel" data-id="mjesec"><h3>Plješevica<small>„Piramida Mjeseca”</small></h3><dl><dt>Vrh</dt><dd>660 m nad morem</dd><dt>Tvrdnja</dt><dd>stepenasta piramida, 190 m</dd></dl><p>Slojevi su ovdje gotovo vodoravni. Ispucale ploče pješčara smjenjuju se s glinom, pa otkopana padina podsjeća na popločane terase.</p></div>
+    <div class="kar" data-id="zmaj"><h3>Bučki gaj<small>„Piramida bosanskog Zmaja”</small></h3><dl><dt>Vrh</dt><dd>570 m nad morem</dd><dt>Tvrdnja</dt><dd>piramida, 90 m</dd></dl><p>Izduženo brdo južno od Buca, većinom od konglomerata.</p></div>
+    <div class="kar" data-id="ljubav"><h3>Cemerac<small>„Piramida Ljubavi”</small></h3><dl><dt>Vrh</dt><dd>654 m nad morem</dd><dt>Tvrdnja</dt><dd>obrađeno uzvišenje</dd></dl><p>Prvo brdo iza Visočice, iznad ceste uz Fojnicu. I ono je većinom od konglomerata.</p></div>
+    <div class="kar" data-id="zemlja"><h3>Krstac<small>„Hram Majke Zemlje”</small></h3><dl><dt>Vrh</dt><dd>633 m nad morem</dd><dt>Tvrdnja</dt><dd>obrađeno uzvišenje</dd></dl><p>Konglomerat iznad Zbilja, a na jugozapadu i oko pet metara jezerskih naslaga.</p></div>
+    <div class="kar vel" data-id="ravne"><h3>Ravne<small>Podzemni tuneli</small></h3><dl><dt>Ulaz</dt><dd>oko 470 m nad morem</dd><dt>Tvrdnja</dt><dd>3,8 km, starost 34.000 godina</dd></dl><p>Hodnici su ukopani u konglomerat iznad pješčara, najviše 15 do 20 m ispod površine. Suhozidi zatvaraju bočne prolaze, što je uobičajen način odlaganja jalovine u rudnicima.</p></div>
+    <div class="kar vel" data-id="vratnica"><h3>Vratnica<small>„Tumulus”</small></h3><dl><dt>Položaj</dt><dd>selo istočno od grada</dd><dt>Tvrdnja</dt><dd>nasuta prahistorijska humka</dd></dl><p>Brežuljak u selu koje je u kompleks uključila Fondacija. U Gornjim Skladovima kod Vratnice nađen je grob ratnika, pripisan ilirskom plemenu Dezitijati.</p></div>
+  </div>
+</section>
+
+<style>
+.kako{display:grid}
+.kako>div{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px)}
+.kako h2{margin-bottom:14px}.kako p{max-width:62ch}.kako p+p{margin-top:12px}
+.kako ul{margin:0;padding:0;list-style:none}.kako li{padding:7px 0 8px;border-top:1px solid var(--crta);line-height:1.4}
+@media(max-width:760px){.kako>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="traka kako"><div>
+  <div>
+    <h2>Koliko je prikaz tačan</h2>
+    <p>Reljef je modeliran ručno prema topografskoj karti: vrhovi, sedla, rijeke i nagibi padina očitani su s karte, a sitne jaruge je izračunala simulacija erozije. To nije geodetski snimak. Visine su u sceni uvećane 1,25 puta.</p>
+  </div>
+  <div>
+    <h2>Izvori</h2>
+    <ul id="izvori">
+      <li><a target="_blank" rel="noopener" href="https://irna.fr/Geology-of-the-Bosnian-pyramids.html">Irna: geologija visočkih brda</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.irna.fr/IMG/pdf/Geo_Vis_Eng_806.pdf">Smailbegović i saradnici: terenski geološki izvještaj (2006)</a></li>
+      <li><a target="_blank" rel="noopener" href="https://irna.fr/Light-at-the-end-of-the-tunnel.html">Irna: tuneli Ravne</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.bib.irb.hr/948099">Miocenski sedimenti Sarajevsko-zeničkog basena (2018)</a></li>
+      <li><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Bosnian_pyramid_claims">Wikipedia: Bosnian pyramid claims</a>, <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Visoko">Visoko</a>, <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Old_town_of_Visoki">Stari grad Visoki</a>, <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Okoli%C5%A1te_(Neolithic_site)">Okolište</a>, <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Mile,_Visoko">Mile</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.ceeol.com/search/article-detail?id=1345729">Dženana Arnautović: Ajas-pašin vakuf u Visokom</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.smithsonianmag.com/history/the-mystery-of-bosnias-ancient-pyramids-148990462/">Smithsonian Magazine: misterija bosanskih piramida</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.24ur.com/novice/tujina/piramide-v-bih.html">24ur o piramidama (2024)</a>, <a target="_blank" rel="noopener" href="https://n1info.ba/english/news/a338214-Bosnian-pyramids-bring-thousands-of-visitors-to-Visoko-every-year">N1 o posjetama Visokom (2019)</a></li>
+      <li><a target="_blank" rel="noopener" href="https://piramidasunca.ba/bs/piramide/">Fondacija „Arheološki park: Bosanska piramida Sunca”</a>, <a target="_blank" rel="noopener" href="https://www.mojevisoko.ba/istrazite-bosansku-dolinu-piramida/">Moje Visoko: dolina piramida</a></li>
+      <li>Karta: © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap saradnici</a>, <a target="_blank" rel="noopener" href="https://opentopomap.org">OpenTopoMap (CC-BY-SA)</a></li>
+      <li>Ljudski likovi: tijela, lica, kose i koža iz projekta <a target="_blank" rel="noopener" href="https://github.com/makehumancommunity/makehuman">MakeHuman (CC0)</a>, prilagođeni; odjeća je simulirana za ovu stranicu</li>
+    </ul>
+  </div>
+</div></section>
+</main>
+
+<script src="three.min.js"></script>
+<script src="podaci.js"></script>
+<script src="prica.js"></script>
+<script src="scena.js"></script>
+<script src="tijela.js"></script>
+<script src="likovi.js"></script>
+<script src="ljudi.js"></script>
+<script src="radovi.js"></script>
+<script src="tunel.js"></script>
+<script src="gradnja.js"></script>
+<script>
+{
+const $ = s => document.getElementById(s), mirno = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => x < a ? a : x > b ? b : x, glat = t => t * t * t * (t * (t * 6 - 15) + 10);
+const MJESTA = [
+  { id: 'sunce', g: 0, e: 0, n: 0, v: 766, ime: 'Visočica', pir: 'Piramida Sunca', poz: [1180, 1560, 655], cilj: [30, 0, 596] },
+  { id: 'mjesec', g: 1, e: 1920, n: -495, v: 660, ime: 'Plješevica', pir: 'Piramida Mjeseca', poz: [820, -40, 560], cilj: [1900, -480, 548] },
+  { id: 'zmaj', g: 2, e: 344, n: -2310, v: 570, ime: 'Bučki gaj', pir: 'Piramida Zmaja', poz: [-760, -2080, 590], cilj: [330, -2300, 490] },
+  { id: 'ljubav', g: 3, e: 440, n: -487, v: 654, ime: 'Cemerac', pir: 'Piramida Ljubavi', poz: [1620, -330, 600], cilj: [430, -490, 548] },
+  { id: 'zemlja', g: 4, e: 997, n: -1395, v: 633, ime: 'Krstac', pir: 'Hram Majke Zemlje', poz: [1090, -110, 600], cilj: [1000, -1390, 530] },
+  { id: 'ravne', e: -1304, n: 2215, v: 0, ime: 'Ravne', pir: 'tuneli', poz: [-760, 2860, 610], cilj: [-1200, 2150, 425] },
+  { id: 'vratnica', e: 3493, n: 2125, v: 0, ime: 'Vratnica', pir: 'tumulus', poz: [2500, 1250, 640], cilj: [3480, 2130, 430] }];
+let mod = 'gradnja', P = Prica.gradnja, t = 0, igra = false, brzina = 1, skok = null, sat = 20, pom = 0, ep = -1, slob = null, prelaz = null, radi = false, vidi = true, izabrano = null;
+const clanci = m => [...document.querySelectorAll('#tekstovi article')].filter(a => a.dataset.m === m);
+
+/* ---------- natpisi ---------- */
+const nat = $('natpisi'), novi = (html, tag) => { const d = document.createElement('div'); d.className = 'nat'; d.innerHTML = tag; nat.append(d); return d; };
+for (const m of MJESTA) { m.el = novi('', '<button><span></span><small></small></button><i></i>'); m.el.querySelector('span').textContent = m.ime; m.el.querySelector('button').onclick = () => fokus(m.id); m.el.querySelector('button').tabIndex = -1;
+  const li = document.createElement('li'), b = document.createElement('button'); b.id = 'mj-' + m.id; b.setAttribute('aria-pressed', 'false'); b.innerHTML = '<span></span><small></small>'; b.onclick = () => izabrano === m.id ? vrati() : fokus(m.id); li.append(b); $('mjesta').append(li); m.dug = b; }
+const TXT = Prica.historija.natpisi.map(n => { const el = novi('', '<b></b><i></i>'); el.firstChild.textContent = n[5]; return { od: n[0], do: n[1], e: n[2], n: n[3], v: n[6] || 0, el }; });
+const film = () => mod === 'gradnja', kadarZa = id => Prica.gradnja.kad.find(k => k.cilj === id);
+
+function postaviMod(m, odmah) {
+  mod = m; P = Prica[m]; t = odmah === undefined ? 0 : odmah; skok = null; ep = -1; izabrano = null; pom = 0;
+  for (const k of ['historija', 'gradnja']) $('m-' + k).setAttribute('aria-pressed', k === m);
+  $('oznaka').hidden = !film(); $('vrijeme').max = P.trajanje;
+  $('stanice').replaceChildren(...clanci(m).map((a, i) => { const li = document.createElement('li'), b = document.createElement('button'); li.style.left = P.od[i] / P.trajanje * 100 + '%'; b.textContent = a.dataset.k; b.onclick = () => idi(i); li.append(b); return li; }));
+  for (const x of MJESTA) { const h = film(); x.dug.children[0].textContent = h ? x.pir[0].toUpperCase() + x.pir.slice(1) : x.ime; x.dug.children[1].textContent = h ? x.ime : x.pir; x.el.querySelector('span').textContent = x.dug.children[0].textContent; x.dug.setAttribute('aria-pressed', 'false'); }
+  slob = prelaz = null; $('vrati').hidden = true; if (Scena.hitno) Scena.hitno();
+  epoha();
+}
+function epoha() {
+  const i = Prica.epoha(P, t); $('vrijeme').value = t; $('vrijeme').style.setProperty('--p', t / P.trajanje * 100 + '%');
+  if (i === ep) return; ep = i; const c = clanci(mod); document.querySelector('#tekstovi .sad')?.classList.remove('sad'); c[i].classList.add('sad');
+  $('vrijeme').setAttribute('aria-valuetext', c[i].querySelector('.datum').textContent + ', ' + c[i].querySelector('h2').textContent);
+  [...$('stanice').children].forEach((li, k) => k === i ? li.firstChild.setAttribute('aria-current', 'step') : li.firstChild.removeAttribute('aria-current'));
+}
+function idi(i) { i = clamp(i, 0, P.od.length - 1); vrati(); if (film()) { t = igra ? P.od[i] + .01 : P.rep[i]; pom = 0; prelaz = null; epoha(); return; } const c = P.rep[i]; if (mirno || !radi) { t = c; skok = null; epoha(); } else skok = { a: t, b: c, p: 0, tr: clamp(Math.abs(c - t) / 14, .9, 2.6), igra }; }
+function pusti(x) { igra = x; if (igra && t >= P.trajanje - .05) { t = 0; pom = 0; epoha(); } if (igra) vrati(); $('ikona').setAttribute('d', igra ? 'M2 1h5v18H2zM11 1h5v18h-5z' : 'M2 1l15 9-15 9z'); $('pustiTekst').textContent = igra ? 'Pauza' : 'Pusti'; }
+$('pusti').onclick = () => { skok = null; pusti(!igra); };
+$('pret').onclick = () => idi(ep - (t > P.od[ep] + 3 && igra ? 0 : 1)); $('sljed').onclick = () => idi(ep + 1);
+$('brzina').onclick = () => { brzina = brzina === 1 ? 2 : brzina === 2 ? .5 : 1; $('brzina').textContent = (brzina === .5 ? '0,5' : brzina) + '×'; };
+$('vrijeme').oninput = e => { skok = null; if (igra) pusti(false); if (film() && slob) { slob = null; $('vrati').hidden = true; } t = +e.target.value; pom = 0; epoha(); };
+for (const k of ['historija', 'gradnja']) $('m-' + k).onclick = () => { if (mod === k) return; postaviMod(k); if (!mirno) pusti(true); try { history.replaceState(null, '', '#' + k); } catch (e) {} };
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if ((h === 'historija' || h === 'gradnja') && h !== mod) { postaviMod(h); if (!mirno) pusti(true); } });
+addEventListener('keydown', e => { if (e.target.closest('button,input,a')) return; if (e.key === ' ') { e.preventDefault(); pusti(!igra); } if (e.key === 'ArrowRight') idi(ep + 1); if (e.key === 'ArrowLeft') idi(ep - 1); });
+
+/* ---------- kamera ---------- */
+const Y = Scena.Y; let sada = null;
+const vodjena = () => { const k = Prica.kamera(P, t); return [k[0], k[1], Y(k[2]), k[3], k[4], Y(k[5]), k[6]]; };
+const izSlob = s => { const c = Math.cos(s.el); if (s.oko) return [...s.oko, s.oko[0] - Math.sin(s.az) * c * 9, s.oko[1] - Math.cos(s.az) * c * 9, s.oko[2] - Math.sin(s.el) * 9, s.f]; return [s.c[0] + Math.sin(s.az) * c * s.d, s.c[1] + Math.cos(s.az) * c * s.d, s.c[2] + Math.sin(s.el) * s.d, ...s.c, s.f]; };
+const poza = () => sada || vodjena();
+function uSlob(p, c) { const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]], L = Math.hypot(...d); return { c, d: L, az: Math.atan2(d[0], d[1]), el: Math.asin(d[2] / L), f: p[6] }; }
+function oslobodi() { if (slob) return; if (film()) { const p = poza(); if (igra) pusti(false); slob = uSlob(p, [p[3], p[4], p[5]]); if (S.podz > .5) slob.oko = [p[0], p[1], p[2]]; prelaz = null; $('vrati').hidden = false; return; } const p = poza(), v = [p[3] - p[0], p[4] - p[1], p[5] - p[2]], L = Math.hypot(...v); let c = [p[3], p[4], p[5]]; for (let i = 1; i < 90; i++) { const s = i * 90 / L; const q = [p[0] + v[0] * s, p[1] + v[1] * s, p[2] + v[2] * s]; if (q[2] < Math.max(Scena.visina(q[0], q[1]), S.vodaA > .3 ? Y(S.voda) : -1e9)) { c = q; break; } } slob = uSlob(p, c); prelaz = null; $('vrati').hidden = false; }
+function fokus(id) { const m = MJESTA.find(x => x.id === id); if (!m || !radi) return; if (film()) { const k = kadarZa(id); vrati(); prelaz = null; skok = null; t = k.od + .01; pom = 0; epoha(); if (mirno) { t = k.od + k.d * .5; epoha(); } else pusti(true); return; } const p = [m.poz[0], m.poz[1], Y(m.poz[2]), m.cilj[0], m.cilj[1], Y(m.cilj[2]), 36]; const u = $('scena').clientWidth / $('scena').clientHeight; if (u < 1) for (let i = 0; i < 3; i++) p[i] = p[i + 3] + (p[i] - p[i + 3]) * 1.35; prelaz = { od: poza(), p: 0 }; slob = uSlob(p, [p[3], p[4], p[5]]); slob.d0 = 1; pusti(false); skok = null; izabrano = id; for (const x of MJESTA) x.dug.setAttribute('aria-pressed', x.id === id); $('vrati').hidden = false;
+  if (mod === 'historija' && t < P.rep[4]) { t = P.rep[10]; epoha(); } }
+function vrati() { if (!slob) return; prelaz = { od: poza(), p: 0 }; slob = null; izabrano = null; for (const x of MJESTA) x.dug.setAttribute('aria-pressed', 'false'); $('vrati').hidden = true; }
+$('vrati').onclick = vrati; const zum = k => { if (!radi) return; oslobodi(); if (slob.oko) { slob.f = clamp(slob.f * k, 24, 74); return; } slob.d = clamp(slob.d * k, film() ? 3 : 260, film() ? 7000 : 9000); };
+$('blize').onclick = () => zum(.78); $('dalje').onclick = () => zum(1.28);
+$('puni').onclick = () => { const e = $('ekran'); (document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen ? e.requestFullscreen() : Promise.reject()).catch(() => { $('puni').hidden = true; }); };
+const pl = $('platno'), prst = new Map(); let raz = 0;
+pl.addEventListener('pointerdown', e => { if (!radi || e.button > 0) return; prst.set(e.pointerId, [e.clientX, e.clientY]); pl.setPointerCapture(e.pointerId); pl.classList.add('vuce'); raz = 0; });
+pl.addEventListener('pointermove', e => { const a = prst.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; if (prst.size === 2) { prst.set(e.pointerId, [e.clientX, e.clientY]); const [p, q] = [...prst.values()], r = Math.hypot(p[0] - q[0], p[1] - q[1]); if (raz) zum(raz / r); raz = r; return; } if (!slob && Math.hypot(dx, dy) < 4) return; oslobodi(); const sm = slob.oko ? -1 : 1; slob.az += dx * .0045 * sm; slob.el = clamp(slob.el + dy * .0035 * sm, slob.oko ? -.7 : film() ? -.12 : .04, slob.oko ? .7 : 1.35); prst.set(e.pointerId, [e.clientX, e.clientY]); });
+for (const k of ['pointerup', 'pointercancel']) pl.addEventListener(k, e => { prst.delete(e.pointerId); raz = 0; if (!prst.size) pl.classList.remove('vuce'); });
+pl.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !document.fullscreenElement) return; e.preventDefault(); zum(Math.exp(clamp(e.deltaY, -80, 80) * .0035)); }, { passive: false });
+
+function kamera(dt) {
+  let p = slob ? izSlob(slob) : vodjena();
+  if (prelaz) { prelaz.p += dt / (film() ? .9 : 1.9); const k = glat(Math.min(1, prelaz.p)), o = prelaz.od, L = Math.hypot(o[0] - p[0], o[1] - p[1]); p = p.map((x, i) => mix(o[i], x, k)); if (!film()) p[2] += Math.sin(k * Math.PI) * Math.min(420, L * .12); if (prelaz.p >= 1) prelaz = null; }
+  sada = p.slice(); const K = Scena.kam, pod = film() ? (S.podz > .5 ? -1e9 : Gradnja.podloga(p[0], -p[1])) : 0, tlo = film() ? pod + 1.25 : Math.max(Scena.visina(p[0], p[1]), S.vodaA > .3 ? Y(S.voda) : -1e9) + 20; K.near = !film() ? 9 : S.podz > .5 ? .1 : clamp((p[2] - pod) * .22, .35, 9); K.position.set(p[0], Math.max(p[2], tlo), -p[1]); K.up.set(0, 1, 0); K.lookAt(p[3], p[5], -p[4]);
+  const a = K.aspect, hf = 2 * Math.atan(Math.tan(p[6] * Math.PI / 360) * Math.min(1.75, Math.max(a, 1.02))); K.fov = 2 * Math.atan(Math.tan(hf / 2) / a) * 180 / Math.PI;
+}
+/* ---------- natpisi u prostoru ---------- */
+let S = Prica.stanje(P, 0), br = 0;
+function smjesti(o, e, n, y, vid, W, H) {
+  if (!vid) { o.el.classList.remove('v'); return; } const q = Scena.naEkran(e, n, y); if ((br + (o.k || (o.k = 1 + Math.random() * 9 | 0))) % 10 === 0) o.z = Scena.zaklonjeno(e, n, y);
+  const x = q.x * W, yy = q.y * H, w = o.w || (o.w = o.el.offsetWidth), h = o.h || (o.h = o.el.offsetHeight); let ok = q.z < 1 && !o.z && x > w / 2 + 4 && x < W - w / 2 - 4 && yy > h + 4 && yy < H - 8; let gore = 0; for (const r of zauzeto) if (Math.abs(r[0] - x) < (r[2] + w) / 2 + 4 && Math.abs(r[1] - yy + gore) < Math.max(r[3], h) - 14) gore = Math.max(gore, yy - r[1] + r[3] - 12); if (yy - gore - h < (film() && x - w / 2 < 190 ? 52 : 4)) ok = false; o.el.classList.toggle('v', ok); if (!ok) return; zauzeto.push([x, yy - gore, w, h]); o.el.style.zIndex = 60 - zauzeto.length; const cr = o.el.lastChild; if (cr.tagName === 'I') cr.style.height = 22 + gore + 'px';
+  o.el.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(yy - h - gore).toFixed(1)}px)`;
+}
+let zauzeto = []; const KADA = { 3: 1, 4: ['sunce'], 7: ['sunce'], 8: 1, 9: ['ravne'], 10: 1 }; // koji se vrhovi imenuju u kojoj epohi
+function natpisi() {
+  const W = $('scena').clientWidth, H = $('scena').clientHeight; zauzeto = []; br++; const usko = W < 720;
+  if (film()) { const k = Prica.kadar(P, t), im = k.ime || [], pod = S.podz > .5; $('zastor').style.opacity = igra && !slob ? S.zast : 0;
+    for (const m of MJESTA) { const gr = m.g === undefined ? 0 : S['g' + m.g], p = m.g === undefined ? null : Gradnja.PI[m.g], mali = m.el.querySelector('small'); if (m.tx !== 'f') { m.tx = 'f'; mali.style.display = 'none'; m.w = m.h = 0; }
+      const y = p ? (gr > .015 ? p.y + Gradnja.red(m.g, gr) * p.hc : Scena.visina(m.e, m.n)) : m.id === 'vratnica' ? Gradnja.humY(m.e, -m.n) : Scena.visina(m.e, m.n); smjesti(m, m.e, m.n, y + 14, !pod && !(igra && S.zast > .5) && (im === 1 || im.includes(m.id)) && Ljudi.daljina(m.e, y, -m.n) > 220, W, H); if ((k.mj === m.id) !== !!m.sad) { m.sad = k.mj === m.id; m.dug.setAttribute('aria-pressed', m.sad); } }
+    for (const x of TXT) x.el.classList.remove('v'); return; }
+  $('zastor').style.opacity = 0; const poslije = t > Prica.historija.od[8] + 2, skriv = S.cut > .3;
+  for (const m of MJESTA) { const mjesto = m.id === 'ravne' || m.id === 'vratnica'; const mali = m.el.querySelector('small'), tx = usko ? '' : poslije ? m.pir : ''; if (m.tx !== tx) { m.tx = tx; mali.textContent = tx; mali.style.display = tx ? '' : 'none'; m.w = m.h = 0; } m.sad = false;
+    const dozv = slob ? 1 : KADA[ep] === 1 || (KADA[ep] || []).includes(m.id), vid = !skriv && S.brda > .5 && (!mjesto || poslije) && dozv && (!skok || slob);
+    smjesti(m, m.e, m.n, Scena.visina(m.e, m.n) + (mjesto ? 12 : 26), vid, W, H); }
+  for (const x of TXT) smjesti(x, x.e, x.n, x.v ? Y(x.v) : Scena.visina(x.e, x.n) + 26, t >= x.od && t <= x.do && !skok, W, H);
+}
+/* ---------- petlja ---------- */
+let zad = 0, pr = 1, prMax = 1, mj = [], podizanja = 0;
+function velicina() { const e = $('scena'), w = Math.max(2, e.clientWidth), h = Math.max(2, e.clientHeight); Scena.velicina(w, h, pr); for (const o of [...MJESTA, ...TXT]) o.w = o.h = 0; }
+function korak(dt) {
+  sat += dt;
+  if (skok) { skok.p += dt / skok.tr; t = mix(skok.a, skok.b, glat(Math.min(1, skok.p))); if (skok.p >= 1) skok = null; epoha(); }
+  else if (igra) { t = Math.min(P.trajanje, t + dt * brzina); epoha(); if (t >= P.trajanje) pusti(false); }
+  if (film()) { if (!igra && !mirno) pom += dt; sat = t + pom; } S = Prica.stanje(P, t); Scena.postavi(S, sat); kamera(dt); Gradnja.kadar(S, sat); Scena.crtaj(); natpisi();
+}
+function petlja(ts) {
+  requestAnimationFrame(petlja); const d = ts - zad; if (!vidi || document.hidden) { zad = ts; return; } if (d < 7) return; zad = ts; korak(Math.min(.1, d / 1000));
+  mj.push(Math.min(d, 400)); if (mj.length >= 45 || (mj.length > 5 && mj.reduce((a, b) => a + b, 0) > 1800)) { mj.sort((a, b) => a - b); const m = mj[mj.length >> 1]; mj = []; if (m > 27 && pr > .55) { pr = Math.max(.55, pr * (m > 45 ? .72 : .86)); velicina(); } else if (m > 34 && Radovi.gustina > .3) Radovi.gustina *= .7; else if (m < 13 && pr < prMax && podizanja < 3) { podizanja++; pr = Math.min(prMax, pr * 1.15); velicina(); } }
+}
+async function pokreni() {
+  const prs = matchMedia('(pointer:coarse)').matches, jez = navigator.hardwareConcurrency || 4; let kv = prs ? (jez >= 6 ? 1 : 0) : (jez >= 8 ? 2 : 1);
+  try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) throw 0; const x = g.getExtension('WEBGL_debug_renderer_info'), n = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; if (/swiftshader|llvmpipe|basic render/i.test(n)) kv = 0; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { return bez(); }
+  if (window.PROBA) kv = window.PROBA.kv ?? kv; prMax = Math.min(devicePixelRatio || 1, prs ? 1.6 : 1.75); pr = Math.min(prMax, kv > 1 ? 1.3 : kv ? 1.2 : 1);
+  try { await Scena.init(pl, { kvalitet: kv, sinhrono: !!window.PROBA, napredak: x => { $('cekaTraka').style.width = x * 100 + '%'; } }); } catch (e) { console.error(e); return bez(); }
+  Scena.U.uPodB.value.set(19 / 255, 35 / 255, 29 / 255); new ResizeObserver(velicina).observe($('scena')); velicina();
+  pl.addEventListener('webglcontextlost', e => { e.preventDefault(); radi = false; bez(); });
+  radi = true; S = Prica.stanje(P, t); korak(0); korak(0); pl.classList.add('ima'); $('ceka').hidden = true; $('ceka').style.display = 'none';
+  if (window.PROBA) return; new IntersectionObserver(e => { vidi = e[0].isIntersecting; }, { threshold: .02 }).observe($('scena')); requestAnimationFrame(petlja); if (!mirno) pusti(true); else idi(film() ? 6 : 10);
+}
+function bez() { $('cekaTekst').textContent = 'Ovaj preglednik ne može prikazati 3D scenu. Slike i opisi su niže na stranici.'; $('cekaTraka').parentNode.hidden = true; $('zum').hidden = true; pl.classList.remove('ima'); pusti(false); }
+window.Stranica = { idiNa: (m, x) => { postaviMod(m, x); pom = 0; S = Prica.stanje(P, t); korak(0); korak(0); }, fokus, korak };
+
+/* ---------- kartice ---------- */
+for (const k of document.querySelectorAll('.kar')) {
+  const id = k.dataset.id, m = MJESTA.find(x => x.id === id), dvije = !!m.v, d = document.createElement('div'); d.className = 'uporedi' + (dvije ? '' : ' jedna');
+  d.innerHTML = `<img src="slike/${id}-danas.jpg" alt="${m.ime} danas, prikaz iz 3D modela" loading="lazy">` + (dvije ? `<img src="slike/${id}-gradnja.jpg" alt="Dovršena ${m.pir} iz animacije" loading="lazy"><span>danas</span><span>dovršena</span><input id="up-${id}" type="range" min="4" max="96" value="50" aria-label="Uporedi ${m.ime}: danas i dovršena piramida">` : '');
+  if (dvije) d.querySelector('input').oninput = e => d.style.setProperty('--x', e.target.value + '%');
+  const gore = () => $('ekran').scrollIntoView({ behavior: mirno ? 'auto' : 'smooth' }), dug = (ime, tekst, f) => { const b = document.createElement('button'); b.id = ime + '-' + id; b.textContent = tekst; b.onclick = f; return b; }, red = document.createElement('div'); red.className = 'dva'; k.prepend(d);
+  red.append(dug('gradi', 'Gledaj gradnju', () => { if (!film()) postaviMod('gradnja'); gore(); fokus(id); }), dug('pokazi', 'Vidi danas', () => { if (film()) postaviMod('historija', Prica.historija.rep[10]); pusti(false); t = P.rep[id === 'ravne' ? 9 : 10]; epoha(); gore(); fokus(id); })); k.append(red);
+}
+const h0 = location.hash.slice(1); postaviMod(h0 === 'historija' ? h0 : 'gradnja');
+pokreni();
+}
+</script>
+</body>
+</html>

@@ -50,7 +50,7 @@ export const WeatherWidget = () => {
         border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
         borderRadius: '20px'
       }}>
-        ☀️ Učitavanje prognoze...
+        ☀️<span className="navbar-label"> Učitavanje prognoze...</span>
       </div>
     );
   }
@@ -71,10 +71,10 @@ export const WeatherWidget = () => {
       whiteSpace: 'nowrap'
     }}>
       <span>{weather.icon} <strong>{weather.temp}°C</strong></span>
-      <span style={{ color: isDarkMode ? '#64748b' : '#cbd5e1' }}>|</span>
-      <span>{weather.condition}</span>
-      <span style={{ color: isDarkMode ? '#64748b' : '#cbd5e1' }}>|</span>
-      <span style={{ fontSize: '0.8rem', color: isDarkMode ? '#38bdf8' : '#2563eb' }}>
+      <span className="navbar-label" style={{ color: isDarkMode ? '#64748b' : '#cbd5e1' }}>|</span>
+      <span className="navbar-label">{weather.condition}</span>
+      <span className="navbar-label" style={{ color: isDarkMode ? '#64748b' : '#cbd5e1' }}>|</span>
+      <span className="navbar-label" style={{ fontSize: '0.8rem', color: isDarkMode ? '#38bdf8' : '#2563eb' }}>
         💨 {weather.windSpeed} km/h
       </span>
     </div>

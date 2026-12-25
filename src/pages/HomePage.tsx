@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { getLocations } from '../services/locationService';
 import type { LocationDto } from '../types/location';
 import { LocationCard } from '../components/LocationCard';
+import { LocationsLoading } from '../components/LocationsLoading';
 import { useTheme } from '../context/ThemeContext';
 import { CityFacts } from '../components/CityFacts';
+import { PyramidsBanner } from '../components/PyramidsBanner';
+import { normalizeForSearch } from '../utils/text';
+import { usePageTitle } from '../utils/usePageTitle';
 
 export const HomePage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState<number>(0);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Sve');
@@ -20,6 +25,7 @@ export const HomePage = () => {
   });
 
   const { isDarkMode } = useTheme();
+  usePageTitle();
 
   useEffect(() => {
     getLocations()
@@ -29,7 +35,13 @@ export const HomePage = () => {
         setError('Neuspješno učitavanje lokacija.');
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
+
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setAttempt((prev) => prev + 1);
+  };
 
   const toggleFavorite = (id: number) => {
     const updated = favorites.includes(id)
@@ -43,9 +55,9 @@ export const HomePage = () => {
   const categories = ['Sve', ...fetchedCategories];
 
   const filteredLocations = locations.filter((loc) => {
-    const query = searchQuery.toLowerCase().trim();
-    const titleText = (loc.title || (loc as any).title || '').toLowerCase();
-    const descText = (loc.description || '').toLowerCase();
+    const query = normalizeForSearch(searchQuery.trim());
+    const titleText = normalizeForSearch(loc.title || '');
+    const descText = normalizeForSearch(loc.description || '');
 
     const matchesSearch = query === '' || titleText.includes(query) || descText.includes(query);
     const matchesCategory = selectedCategory === 'Sve' || loc.categoryName === selectedCategory;
@@ -54,49 +66,32 @@ export const HomePage = () => {
     return matchesSearch && matchesCategory && matchesFavorites;
   });
 
-  if (loading) return <p style={{ textAlign: 'center', marginTop: '3rem', color: isDarkMode ? '#f8fafc' : '#0f172a' }}>Učitavanje lokacija...</p>;
-  if (error) return <p style={{ textAlign: 'center', color: '#ef4444', marginTop: '3rem' }}>{error}</p>;
-
   return (
-    <main style={{
+    <main className="page home" style={{
       width: '100%',
       minHeight: 'calc(100vh - 70px)',
       backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
       color: isDarkMode ? '#f8fafc' : '#0f172a',
-      padding: '2.5rem 3rem',
       boxSizing: 'border-box'
     }}>
 
-      <div style={{
+      <div className="hero" style={{
         background: isDarkMode 
           ? 'linear-gradient(180deg, #132e38 0%, #0f172a 100%)' 
           : 'linear-gradient(180deg, #6c9eb5 0%, #5b8fa7 65%, transparent 100%)',
-        width: '100vw',
-        position: 'relative',
-        left: '50%',
-        right: '50%',
-        marginLeft: '-50vw',
-        marginRight: '-50vw',
-        marginTop: '-2.5rem',
-        padding: '4rem 2rem 4rem 2rem',
-        borderRadius: '0 0 28px 28px',
-        marginBottom: '2.5rem'
+        borderRadius: '0 0 28px 28px'
       }}>
-        <header style={{
+        <header className="hero-content" style={{
           display: 'flex',
-          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '13rem',
           maxWidth: '1000px',
           margin: '0 auto',
           color: '#ffffff',
-          position: 'relative',
-          flexWrap: 'wrap'
+          position: 'relative'
         }}>
-          <div style={{ flex: '1 1 420px', maxWidth: '520px', textAlign: 'left', zIndex: 2 }}>
-            <h1 style={{ 
-              fontSize: '2.8rem', 
+          <div className="hero-text" style={{ textAlign: 'left', zIndex: 2 }}>
+            <h1 className="hero-title" style={{ 
               fontWeight: '800', 
               marginBottom: '0.75rem', 
               lineHeight: 1.15,
@@ -175,8 +170,8 @@ export const HomePage = () => {
               <img 
                 src="/hero-bg.jpg" 
                 alt="Visoko Piramida Ilustracija" 
+                className="hero-image"
                 style={{
-                  height: '240px',
                   width: 'auto',
                   borderRadius: '14px',
                   display: 'block',
@@ -188,13 +183,12 @@ export const HomePage = () => {
         </header>
       </div>
 
-      <section style={{
+      <section className="about" style={{
         maxWidth: '1000px',
         margin: '0 auto 3rem auto',
         backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
         border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
         borderRadius: '16px',
-        padding: '2rem 2.5rem',
         boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 6px -1px rgba(0,0,0,0.05)',
         lineHeight: '1.7'
       }}>
@@ -226,14 +220,17 @@ export const HomePage = () => {
         </div>
       </section>
 
-      <div style={{ maxWidth: '1000px', margin: '0 auto 3rem auto' }}>
+      <PyramidsBanner />
+
+      <div className="home-facts" style={{ maxWidth: '1000px', margin: '0 auto 3rem auto' }}>
         <CityFacts />
       </div>
 
-      <section id="locations" style={{ maxWidth: '800px', margin: '0 auto 2.5rem auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <section id="locations" style={{ scrollMarginTop: '5rem', maxWidth: '800px', margin: '0 auto 2.5rem auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <input
             type="text"
+            aria-label="Pretraži lokacije"
             placeholder="Pretraži lokacije po nazivu ili opisu..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -287,18 +284,33 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {filteredLocations.length === 0 ? (
+      {loading ? (
+        <LocationsLoading />
+      ) : error ? (
+        <div role="alert" style={{ textAlign: 'center', margin: '2rem 0 4rem 0' }}>
+          <p style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</p>
+          <button
+            onClick={handleRetry}
+            style={{
+              backgroundColor: '#2563eb',
+              color: '#ffffff',
+              border: 'none',
+              padding: '0.6rem 1.25rem',
+              borderRadius: '8px',
+              fontWeight: '600',
+              fontSize: '0.95rem',
+              cursor: 'pointer'
+            }}
+          >
+            Pokušaj ponovo
+          </button>
+        </div>
+      ) : filteredLocations.length === 0 ? (
         <p style={{ textAlign: 'center', color: isDarkMode ? '#94a3b8' : '#64748b', marginTop: '2rem' }}>
           Nema pronađenih lokacija za zadani kriterij pretrage.
         </p>
       ) : (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-          gap: '2rem',
-          width: '100%',
-          marginBottom: '4rem'
-        }}>
+        <div className="locations-grid">
           {filteredLocations.map((location) => (
             <LocationCard
               key={location.id}
@@ -310,7 +322,7 @@ export const HomePage = () => {
         </div>
       )}
 
-      <section style={{ marginTop: '3rem' }}>
+      <section className="home-map" style={{ marginTop: '3rem' }}>
         <h2 style={{ fontSize: '1.8rem', fontWeight: '700', marginBottom: '1rem', textAlign: 'center' }}>
           Mape i navigacija - Visoko
         </h2>
@@ -319,7 +331,7 @@ export const HomePage = () => {
           overflow: 'hidden',
           boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.5)' : '0 4px 12px rgba(0,0,0,0.1)',
           border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
-          height: '400px'
+          height: 'clamp(280px, 50vh, 400px)'
         }}>
           <iframe
             title="Visoko Google Map"
