@@ -36,7 +36,7 @@ export const Navbar = () => {
         </Link>
       </div>
 
-      <div style={{ flex: '0 0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <div className="navbar-weather" style={{ flex: '0 0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <WeatherWidget />
       </div>
 
@@ -46,7 +46,7 @@ export const Navbar = () => {
         justifyContent: 'flex-end',
         flexWrap: 'wrap'
       }}>
-        <Link to="/" className="hide-on-mobile" style={{ color: isDarkMode ? '#f8fafc' : '#334155', textDecoration: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>
+        <Link to="/" className="navbar-label" style={{ color: isDarkMode ? '#f8fafc' : '#334155', textDecoration: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>
           Početna
         </Link>
 
@@ -67,7 +67,7 @@ export const Navbar = () => {
           }}
         >
           {isDarkMode ? '☀️' : '🌙'}
-          <span className="hide-on-mobile">{isDarkMode ? ' Svijetli režim' : ' Tamni režim'}</span>
+          <span className="navbar-label">{isDarkMode ? ' Svijetli režim' : ' Tamni režim'}</span>
         </button>
 
         {token ? (
@@ -88,7 +88,7 @@ export const Navbar = () => {
                   transition: 'all 0.2s ease'
                 }}
               >
-                ⚙️ Admin<span className="hide-on-mobile"> Panel</span>
+                ⚙️ Admin<span className="navbar-label"> Panel</span>
               </Link>
             )}
 
@@ -120,7 +120,7 @@ export const Navbar = () => {
             fontSize: '0.9rem',
             whiteSpace: 'nowrap'
           }}>
-            <span className="hide-on-mobile">Admin </span>Login
+            <span className="navbar-label">Admin </span>Login
           </Link>
         )}
       </div>

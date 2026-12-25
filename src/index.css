@@ -9,8 +9,15 @@ body,
 #root {
   width: 100%;
   min-height: 100vh;
+  overflow-wrap: break-word;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.locations-grid,
+.home-map {
+  max-width: 1400px;
+  margin-inline: auto;
 }
 
 .locations-grid {
@@ -19,6 +26,38 @@ body,
   gap: 2rem;
   width: 100%;
   margin-bottom: 4rem;
+}
+
+/* Manja slova od 16px na iPhoneu uvećaju cijelu stranicu čim se dodirne polje. */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 1rem;
+  max-width: 100%;
+}
+
+.favorite-button {
+  width: 38px;
+  height: 38px;
+}
+
+/* Na ekranima na dodir dugmad i linkovi trebaju biti dovoljno veliki za prst. */
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
+
+  .button-link,
+  .navbar a {
+    padding-block: 0.8rem !important;
+    line-height: 1.25rem;
+  }
+
+  .favorite-button {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .skeleton-card {
@@ -39,7 +78,8 @@ body,
 
 /* Ovdje je sve što se mijenja na mobitelu, jer inline stilovi ne podržavaju media queryje. */
 .page {
-  padding: 2.5rem 3rem;
+  --page-x: 3rem;
+  padding: 2.5rem var(--page-x);
 }
 
 .navbar {
@@ -62,8 +102,20 @@ body,
   min-width: 280px;
 }
 
+/* Hero ide od ruba do ruba, pa poništava odmak stranice. (100vw bi uračunao i traku za scroll.) */
 .hero {
+  margin: -2.5rem calc(-1 * var(--page-x)) 2.5rem;
   padding: 4rem 2rem;
+}
+
+.hero-content {
+  flex-wrap: wrap;
+  gap: 2rem 13rem;
+}
+
+.hero-text {
+  flex: 1 1 420px;
+  max-width: 520px;
 }
 
 .hero-title {
@@ -78,17 +130,76 @@ body,
   padding: 2rem 2.5rem;
 }
 
-.admin-form {
-  grid-template-columns: 1fr 1fr;
+.admin-title {
+  margin-bottom: 2rem;
 }
 
-@media (max-width: 768px) {
-  .hide-on-mobile {
+.admin-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  grid-column: 1 / -1;
+}
+
+.admin-image label {
+  min-width: 0;
+}
+
+.admin-table-actions button + button {
+  margin-left: 0.5rem;
+}
+
+.details-image {
+  height: clamp(220px, 58vw, 520px);
+}
+
+.details-text,
+.details-qr {
+  padding: 2rem;
+}
+
+.details-qr-inner {
+  margin-top: 2rem;
+  padding: 1.5rem;
+}
+
+.details-title {
+  font-size: 2.25rem;
+}
+
+/* Navigacija ostaje u jednom redu, pa na užim ekranima ostaju samo ikone i kratki nazivi. */
+@media (max-width: 1200px) {
+  .navbar-label {
     display: none;
   }
 
+  .navbar-brand,
+  .navbar-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Tablet i položen telefon: slika ostaje pored teksta umjesto da padne ispod. */
+@media (min-width: 600px) and (max-width: 1000px) {
+  .hero-content {
+    flex-wrap: nowrap;
+    gap: 2rem;
+  }
+
+  .hero-text {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 768px) {
   .page {
-    padding: 2.5rem 1rem;
+    --page-x: 1rem;
   }
 
   .navbar {
@@ -96,11 +207,8 @@ body,
     padding: 0.6rem 1rem;
   }
 
-  .navbar-brand,
   .navbar-actions {
-    flex: 0 1 auto;
     gap: 0.4rem;
-    min-width: 0;
   }
 
   .navbar-logo {
@@ -123,8 +231,70 @@ body,
     padding: 1.5rem 1.25rem;
   }
 
+  .admin-title {
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
   .admin-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Tabela sa šest kolona ne stane na telefon, pa svaki red postaje kartica. */
+  .admin-table,
+  .admin-table tbody,
+  .admin-table td {
+    display: block;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tr {
+    display: grid;
+    grid-template-columns: 61px 1fr;
+    padding: 0.75rem 0;
+  }
+
+  .admin-table td {
+    grid-column: 2;
+    padding: 0.15rem 0 !important;
+  }
+
+  .admin-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    opacity: 0.7;
+  }
+
+  .admin-table .admin-table-image {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+  }
+
+  .admin-table .admin-table-title {
+    grid-row: 1;
+  }
+
+  .admin-table .admin-table-actions {
+    padding-top: 0.5rem !important;
+  }
+
+  .details-title {
+    font-size: 1.7rem;
+  }
+
+  .details-text {
+    padding: 1.25rem;
+  }
+
+  .details-qr {
+    padding: 0;
+  }
+
+  .details-qr-inner {
+    margin-top: 0;
+    padding: 1.25rem;
   }
 
   /* Lokacije su glavni sadržaj, pa na mobitelu idu prije zanimljivosti. */
@@ -137,11 +307,31 @@ body,
     width: 100%;
   }
 
+  .home > .hero {
+    width: auto;
+  }
+
   .home-facts {
     order: 1;
   }
 
   .home-map {
     order: 2;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .navbar-logo {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .navbar-weather {
+    display: none !important;
   }
 }

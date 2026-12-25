@@ -6,6 +6,7 @@ import { LocationsLoading } from '../components/LocationsLoading';
 import { useTheme } from '../context/ThemeContext';
 import { CityFacts } from '../components/CityFacts';
 import { normalizeForSearch } from '../utils/text';
+import { usePageTitle } from '../utils/usePageTitle';
 
 export const HomePage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
@@ -23,6 +24,7 @@ export const HomePage = () => {
   });
 
   const { isDarkMode } = useTheme();
+  usePageTitle();
 
   useEffect(() => {
     getLocations()
@@ -76,29 +78,18 @@ export const HomePage = () => {
         background: isDarkMode 
           ? 'linear-gradient(180deg, #132e38 0%, #0f172a 100%)' 
           : 'linear-gradient(180deg, #6c9eb5 0%, #5b8fa7 65%, transparent 100%)',
-        width: '100vw',
-        position: 'relative',
-        left: '50%',
-        right: '50%',
-        marginLeft: '-50vw',
-        marginRight: '-50vw',
-        marginTop: '-2.5rem',
-        borderRadius: '0 0 28px 28px',
-        marginBottom: '2.5rem'
+        borderRadius: '0 0 28px 28px'
       }}>
-        <header style={{
+        <header className="hero-content" style={{
           display: 'flex',
-          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '2rem 13rem',
           maxWidth: '1000px',
           margin: '0 auto',
           color: '#ffffff',
-          position: 'relative',
-          flexWrap: 'wrap'
+          position: 'relative'
         }}>
-          <div style={{ flex: '1 1 420px', maxWidth: '520px', textAlign: 'left', zIndex: 2 }}>
+          <div className="hero-text" style={{ textAlign: 'left', zIndex: 2 }}>
             <h1 className="hero-title" style={{ 
               fontWeight: '800', 
               marginBottom: '0.75rem', 
@@ -236,6 +227,7 @@ export const HomePage = () => {
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <input
             type="text"
+            aria-label="Pretraži lokacije"
             placeholder="Pretraži lokacije po nazivu ili opisu..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -336,7 +328,7 @@ export const HomePage = () => {
           overflow: 'hidden',
           boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.5)' : '0 4px 12px rgba(0,0,0,0.1)',
           border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
-          height: '400px'
+          height: 'clamp(280px, 50vh, 400px)'
         }}>
           <iframe
             title="Visoko Google Map"

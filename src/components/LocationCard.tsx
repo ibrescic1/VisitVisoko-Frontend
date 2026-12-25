@@ -42,6 +42,7 @@ export const LocationCard = ({ location, isFavorite, onToggleFavorite }: Locatio
           e.preventDefault();
           onToggleFavorite(location.id);
         }}
+        className="favorite-button"
         title={isFavorite ? "Ukloni iz omiljenih" : "Dodaj u omiljene"}
         style={{
           position: 'absolute',
@@ -50,8 +51,6 @@ export const LocationCard = ({ location, isFavorite, onToggleFavorite }: Locatio
           backgroundColor: 'rgba(0, 0, 0, 0.5)',
           border: 'none',
           borderRadius: '50%',
-          width: '38px',
-          height: '38px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -67,6 +66,7 @@ export const LocationCard = ({ location, isFavorite, onToggleFavorite }: Locatio
       <img
         src={getImageUrl(location.imageUrl)}
         alt={displayTitle}
+        loading="lazy"
         onError={showPlaceholder}
         style={{ width: '100%', height: '200px', objectFit: 'cover' }}
       />
@@ -107,6 +107,7 @@ export const LocationCard = ({ location, isFavorite, onToggleFavorite }: Locatio
 
         <Link
           to={`/locations/${location.id}`}
+          className="button-link"
           style={{
             textAlign: 'center',
             backgroundColor: '#2563eb',

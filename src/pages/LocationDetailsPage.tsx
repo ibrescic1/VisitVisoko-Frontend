@@ -5,6 +5,7 @@ import type { LocationDto } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
 import { isAdmin } from '../utils/auth';
 import { getImageUrl, showPlaceholder } from '../utils/image';
+import { usePageTitle } from '../utils/usePageTitle';
 
 export const LocationDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +15,7 @@ export const LocationDetailsPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   const { isDarkMode } = useTheme();
+  usePageTitle(location?.title);
 
   useEffect(() => {
     if (!id) {
@@ -161,9 +163,9 @@ export const LocationDetailsPage = () => {
           }}
         >    
           <div
+            className="details-image"
             style={{
               width: '100%',
-              height: '520px',
               overflow: 'hidden',
               backgroundColor: isDarkMode ? '#0f172a' : '#f1f5f9',
             }}
@@ -181,11 +183,7 @@ export const LocationDetailsPage = () => {
             />
           </div>
 
-          <div
-            style={{
-              padding: '2rem',
-            }}
-          >
+          <div className="details-text">
             <div
               style={{
                 display: 'flex',
@@ -197,8 +195,8 @@ export const LocationDetailsPage = () => {
               }}
             >
               <h1
+                className="details-title"
                 style={{
-                  fontSize: '2.25rem',
                   margin: 0,
                   color: isDarkMode ? '#f8fafc' : '#0f172a',
                 }}
@@ -273,7 +271,7 @@ export const LocationDetailsPage = () => {
             style={{
               borderRadius: '12px',
               overflow: 'hidden',
-              height: '350px',
+              height: 'clamp(260px, 50vh, 350px)',
               boxShadow: isDarkMode
                 ? '0 4px 12px rgba(0,0,0,0.4)'
                 : '0 4px 6px -1px rgba(0,0,0,0.1)',
@@ -319,9 +317,9 @@ export const LocationDetailsPage = () => {
           </div>
 
           <div
+            className="details-qr"
             style={{
               marginTop: '3rem',
-              padding: '2rem',
               backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
               borderRadius: '12px',
               border: isDarkMode
@@ -332,9 +330,7 @@ export const LocationDetailsPage = () => {
                 : '0 4px 6px -1px rgba(0,0,0,0.05)',
             }}
           >
-            <div style={{
-              marginTop: '2rem',
-              padding: '1.5rem',
+            <div className="details-qr-inner" style={{
               backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
               borderRadius: '12px',
               border: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0',
