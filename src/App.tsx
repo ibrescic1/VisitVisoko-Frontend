@@ -5,6 +5,7 @@ import { LocationDetailsPage } from './pages/LocationDetailsPage';
 import { LoginPage } from './pages/LoginPage';
 import { AdminPage } from './pages/AdminPage';
 import { ThemeProvider } from './context/ThemeContext';
+import { PyramidsPage } from './pages/PyramidsPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/locations/:id" element={<LocationDetailsPage />} />
+            <Route path="/gradnja-piramida" element={<PyramidsPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
             <Route path="/admin" element={<AdminPage />} />

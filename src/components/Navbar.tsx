@@ -50,6 +50,10 @@ export const Navbar = () => {
           Početna
         </Link>
 
+        <Link to="/gradnja-piramida" className="navbar-label" style={{ color: isDarkMode ? '#f8fafc' : '#334155', textDecoration: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>
+          Gradnja piramida
+        </Link>
+
         <button
           onClick={toggleTheme}
           aria-label={isDarkMode ? 'Svijetli režim' : 'Tamni režim'}

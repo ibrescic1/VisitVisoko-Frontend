@@ -130,6 +130,59 @@ textarea {
   padding: 2rem 2.5rem;
 }
 
+.pyramids-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 420px;
+  border: 0;
+  display: block;
+  background-color: #13231d;
+}
+
+.pyramids-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  max-width: 1000px;
+  min-height: 340px;
+  margin: 0 auto 3rem;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.pyramids-banner:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+}
+
+.pyramids-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pyramids-banner-text {
+  position: relative;
+  width: 100%;
+  padding: 5rem 2.5rem 2rem;
+  background: linear-gradient(transparent, rgba(10, 20, 16, 0.88) 60%);
+}
+
+.pyramids-banner-button {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
 .admin-title {
   margin-bottom: 2rem;
 }
@@ -229,6 +282,10 @@ textarea {
 
   .about {
     padding: 1.5rem 1.25rem;
+  }
+
+  .pyramids-banner-text {
+    padding: 4rem 1.25rem 1.25rem;
   }
 
   .admin-title {

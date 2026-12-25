@@ -5,6 +5,7 @@ import { LocationCard } from '../components/LocationCard';
 import { LocationsLoading } from '../components/LocationsLoading';
 import { useTheme } from '../context/ThemeContext';
 import { CityFacts } from '../components/CityFacts';
+import { PyramidsBanner } from '../components/PyramidsBanner';
 import { normalizeForSearch } from '../utils/text';
 import { usePageTitle } from '../utils/usePageTitle';
 
@@ -218,6 +219,8 @@ export const HomePage = () => {
           <span style={{ backgroundColor: isDarkMode ? '#0f172a' : '#f1f5f9', border: isDarkMode ? '1px solid #334155' : '1px solid #cbd5e1', color: isDarkMode ? '#f8fafc' : '#0f172a', padding: '0.4rem 0.9rem', borderRadius: '20px', fontSize: '0.875rem', fontWeight: '600' }}> Tradicija kožarstva 👞</span>
         </div>
       </section>
+
+      <PyramidsBanner />
 
       <div className="home-facts" style={{ maxWidth: '1000px', margin: '0 auto 3rem auto' }}>
         <CityFacts />
