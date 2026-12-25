@@ -24,6 +24,15 @@ export const updateLocation = async (id: number, location: LocationInput): Promi
 export const deleteLocation = async (id: number): Promise<void> => {
   await api.delete(`/locations/${id}`);
 };
+export const uploadImage = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await api.post<{ url: string }>('/upload/image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data.url;
+};
 export const getCategories = async (): Promise<CategoryDto[]> => {
   const response = await api.get<CategoryDto[]>('/categories');
   return response.data;

@@ -5,12 +5,15 @@ import {
   deleteLocation,
   getCategories,
   getLocations,
-  updateLocation
+  updateLocation,
+  uploadImage
 } from '../services/locationService';
 import type { CategoryDto, LocationDto, LocationInput } from '../types/location';
 import { useTheme } from '../context/ThemeContext';
 import { getErrorMessage } from '../utils/apiError';
 import { getImageUrl, showPlaceholder } from '../utils/image';
+import { resizeImage } from '../utils/resizeImage';
+import { usePageTitle } from '../utils/usePageTitle';
 
 export const AdminPage = () => {
   const [locations, setLocations] = useState<LocationDto[]>([]);
@@ -30,8 +33,10 @@ export const AdminPage = () => {
   const [latitude, setLatitude] = useState(43.9878);
   const [longitude, setLongitude] = useState(18.1783);
   const [categoryId, setCategoryId] = useState<number>(1);
+  const [uploading, setUploading] = useState<boolean>(false);
 
   const { isDarkMode } = useTheme();
+  usePageTitle('Admin');
 
   const handleEdit = useCallback((loc: LocationDto) => {
     setEditingId(loc.id);
@@ -81,6 +86,32 @@ export const AdminPage = () => {
     setLongitude(18.1783);
     setCategoryId(categories[0]?.id ?? 1);
     if (searchParams.has('edit')) setSearchParams({}, { replace: true });
+  };
+
+  const handleImageSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      let image: File;
+      try {
+        image = await resizeImage(file);
+      } catch (err) {
+        console.error(err);
+        alert('Ova slika se ne može otvoriti. Odaberite JPG, PNG ili WebP.');
+        return;
+      }
+      setImageUrl(await uploadImage(image));
+    } catch (err) {
+      console.error(err);
+      alert(getErrorMessage(err, 'Greška pri slanju slike.'));
+    } finally {
+      setUploading(false);
+      // Bez ovoga se ista slika ne bi mogla odabrati ponovo nakon greške.
+      input.value = '';
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -133,7 +164,7 @@ export const AdminPage = () => {
       color: isDarkMode ? '#f8fafc' : '#0f172a',
       minHeight: 'calc(100vh - 70px)'
     }}>
-      <h1 style={{ marginBottom: '2rem' }}>Admin Control Panel - Upravljanje Lokacijama</h1>
+      <h1 className="admin-title">Admin Control Panel - Upravljanje Lokacijama</h1>
 
       {loadError && (
         <p role="alert" style={{ color: '#ef4444', fontWeight: '600', marginBottom: '1.5rem' }}>{loadError}</p>
@@ -210,6 +241,29 @@ export const AdminPage = () => {
           style={{ padding: '0.6rem', borderRadius: '6px', gridColumn: '1 / -1' }}
         />
 
+        <div className="admin-image">
+          {imageUrl && (
+            <img
+              key={imageUrl}
+              src={getImageUrl(imageUrl)}
+              alt="Pregled odabrane slike"
+              onError={showPlaceholder}
+              style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '6px' }}
+            />
+          )}
+          <label>
+            <span style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: '600' }}>
+              {uploading ? 'Šaljem sliku...' : 'Ili dodaj sliku s uređaja:'}
+            </span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageSelected}
+              disabled={uploading}
+            />
+          </label>
+        </div>
+
         <textarea
           placeholder="Detaljan opis..."
           value={description}
@@ -237,8 +291,8 @@ export const AdminPage = () => {
           style={{ padding: '0.6rem', borderRadius: '6px' }}
         />
 
-        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '1rem' }}>
-          <button type="submit" disabled={loading} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.6 : 1 }}>
+        <div style={{ gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+          <button type="submit" disabled={loading || uploading} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: loading || uploading ? 'wait' : 'pointer', opacity: loading || uploading ? 0.6 : 1 }}>
             {editingId ? 'Spremi izmjene' : 'Kreiraj lokaciju'}
           </button>
           {editingId && (
@@ -251,7 +305,7 @@ export const AdminPage = () => {
 
       <h2>Postojeće lokacije ({locations.length})</h2>
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem' }}>
+        <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem' }}>
           <thead>
             <tr style={{ backgroundColor: isDarkMode ? '#1e293b' : '#e2e8f0', textAlign: 'left' }}>
               <th style={{ padding: '0.75rem' }}>ID</th>
@@ -265,8 +319,8 @@ export const AdminPage = () => {
           <tbody>
             {locations.map((loc: any) => (
               <tr key={loc.id} style={{ borderBottom: isDarkMode ? '1px solid #334155' : '1px solid #e2e8f0' }}>
-                <td style={{ padding: '0.75rem' }}>{loc.id}</td>
-                <td style={{ padding: '0.75rem' }}>
+                <td data-label="ID" style={{ padding: '0.75rem' }}>{loc.id}</td>
+                <td className="admin-table-image" style={{ padding: '0.75rem' }}>
                   <img
                     src={getImageUrl(loc.imageUrl)}
                     alt={loc.title || loc.name || 'Lokacija'}
@@ -274,7 +328,7 @@ export const AdminPage = () => {
                     style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '6px' }}
                   />
                 </td>
-                <td style={{ padding: '0.75rem', fontWeight: '600' }}>
+                <td className="admin-table-title" style={{ padding: '0.75rem', fontWeight: '600' }}>
                   <Link
                     to={`/locations/${loc.id}`}
                     style={{ color: isDarkMode ? '#38bdf8' : '#2563eb', textDecoration: 'none' }}
@@ -283,11 +337,11 @@ export const AdminPage = () => {
                     {loc.title || loc.name || 'Bez naslova'} 
                   </Link>
                 </td>
-                <td style={{ padding: '0.75rem' }}>
+                <td data-label="Kategorija" style={{ padding: '0.75rem' }}>
                   {loc.categoryName || categories.find(c => c.id === loc.categoryId)?.name || '-'}
                 </td>
-                <td style={{ padding: '0.75rem' }}>{loc.address || '-'}</td>
-                <td style={{ padding: '0.75rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <td data-label="Adresa" style={{ padding: '0.75rem' }}>{loc.address || '-'}</td>
+                <td className="admin-table-actions" style={{ padding: '0.75rem' }}>
                   <button onClick={() => handleEdit(loc)} style={{ padding: '0.4rem 0.8rem', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Uredi</button>
                   <button onClick={() => handleDelete(loc.id)} style={{ padding: '0.4rem 0.8rem', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Obriši</button>
                 </td>
