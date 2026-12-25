@@ -55,7 +55,7 @@ export const CityFacts = () => {
       desc: 'Osmanlijski genije i polimat iz 16. stoljeća rođen u Visokom, poznat kao matematičar, historičar i izumitelj borilačke vještine Matrak. Bio je i istaknuti minijaturista, poznat po detaljnim panoramskim prikazima gradova i krajolika.'
     },
     {
-      image: 'https://evidentno.ba/wp-content/uploads/2024/11/zaim-muzaferija.jpg',
+      image: '/zanimljivosti/film.svg',
       title: 'Zaim Muzaferija',
       tag: 'Kultura & Film 🎬',
       desc: 'Legendarni doajen bosanskohercegovačkog glumišta koji je ostvario nezaboravne uloge u filmovima poput "Ovo malo duše" i "Kuduz". Čitav život ostao je vjeran svome Visokom.'
